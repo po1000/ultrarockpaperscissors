@@ -18,9 +18,9 @@ Every throw beats 3 and loses to 3:
 
 **☢️ Nuke:** unlocked by winning 3 throws in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
 
-- Using it spends it. Win 3 in a row again to get another, so a player can nuke more than once a match.
-- The throw won with a Nuke doesn't count toward the next streak.
-- You hold at most one Nuke at a time. Wins while holding one don't build a second.
+- Every 3 wins in a row earns another Nuke, and they stack: win 6 in a row and you hold 2.
+- Only one Nuke can be thrown per throw. Using one resets your streak, and that win doesn't count toward the next streak.
+- Unused Nukes are lost when the match ends; every match starts with none.
 - The CPU plays by the same rules.
 
 A match is first to 3, 5, 7 or 10 points. First-to-3 games have no Nuke, since 3 wins in a row already ends the match.

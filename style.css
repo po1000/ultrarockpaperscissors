@@ -186,6 +186,7 @@ body {
 .streak .nuke-icon { font-size: 1.15rem; opacity: 0.25; filter: grayscale(1); }
 .streak.ready .nuke-icon { opacity: 1; filter: none; animation: pulse 1s ease-in-out infinite; }
 .streak.off { visibility: hidden; }
+.streak .nuke-count { font-weight: 700; font-size: 0.95rem; }
 
 .result {
   min-height: 2.8em;

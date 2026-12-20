@@ -65,7 +65,7 @@
       <section class="choices" id="choices" aria-label="Your throws"></section>
 
       <button id="btn-nuke" class="btn nuke" type="button" disabled>
-        <span class="nuke-name">☢️ Nuke</span>
+        <span class="nuke-name" id="nuke-name">☢️ Nuke</span>
         <small id="nuke-note">Win 3 in a row to unlock</small>
       </button>
 
@@ -82,7 +82,8 @@
         <li><b>Pick a throw.</b> The CPU picks at the same time.</li>
         <li><b>Every throw beats 3 and loses to 3.</b> Same throw is a tie.</li>
         <li><b>Win 3 in a row</b> to unlock the <b>☢️ Nuke</b>. It beats everything and always scores. Ties and losses reset your streak.</li>
-        <li><b>Used your Nuke?</b> Win 3 in a row again to get another, so you can nuke more than once a match. The CPU plays by the same rules, and Nuke vs Nuke is a tie.</li>
+        <li><b>Every 3 wins in a row earns another Nuke</b>, and you can save them up. Use one per throw. Winning with a Nuke doesn't count toward your streak. Unused Nukes vanish when the match ends.</li>
+        <li>The CPU plays by the same rules. Nuke vs Nuke is a tie.</li>
         <li>First to the target score wins the match! <b>First-to-3 games have no Nuke.</b></li>
       </ol>
 
