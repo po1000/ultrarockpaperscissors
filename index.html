@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ultra RPS: By Paz&amp;Genie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <h1 class="title">Ultra RPS: <span class="byline">By Paz&amp;Genie</span></h1>
+    </header>
+
+    <!-- Start screen -->
+    <main id="screen-start" class="screen start">
+      <div class="parade" aria-hidden="true">
+        <span>🪨</span><span>📄</span><span>✂️</span><span>🏰</span><span>🔪</span><span>🦖</span><span>🚄</span>
+      </div>
+      <p class="tagline">Rock, Paper, Scissors… plus a castle, a knife, a dinosaur, a bullet train and one very big bomb.</p>
+
+      <button id="btn-how" class="btn btn-sky btn-big" type="button">📖 How to Play</button>
+
+      <div class="target-picker" role="group" aria-label="Match length">
+        <span>First to</span>
+        <button class="chip" type="button" data-target="5" aria-pressed="true">5</button>
+        <button class="chip" type="button" data-target="7" aria-pressed="false">7</button>
+        <button class="chip" type="button" data-target="10" aria-pressed="false">10</button>
+      </div>
+
+      <button id="btn-play" class="btn btn-coral btn-big" type="button">▶ Play</button>
+    </main>
+
+    <!-- Game screen -->
+    <main id="screen-game" class="screen game" hidden>
+      <div class="topbar">
+        <button id="btn-home" class="icon-btn" type="button" aria-label="Back to start">🏠</button>
+        <div class="scoreboard">
+          <div class="side you"><span class="who">You</span><span id="score-you" class="score">0</span></div>
+          <span class="target">first to <b id="target-label">5</b></span>
+          <div class="side cpu"><span class="who">CPU</span><span id="score-cpu" class="score">0</span></div>
+        </div>
+        <button id="btn-help" class="icon-btn" type="button" aria-label="How to play">?</button>
+      </div>
+
+      <section class="arena" aria-label="Arena">
+        <div class="fighter">
+          <div class="bubble" id="pick-you">❔</div>
+          <div class="streak" id="streak-you" aria-label="Your win streak"></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="bubble" id="pick-cpu">❔</div>
+          <div class="streak" id="streak-cpu" aria-label="CPU win streak"></div>
+        </div>
+      </section>
+
+      <p id="result" class="result" aria-live="polite">Pick your throw!</p>
+
+      <section class="choices" id="choices" aria-label="Your throws"></section>
+
+      <button id="btn-nuke" class="btn nuke" type="button" disabled>
+        <span class="nuke-name">☢️ Nuke</span>
+        <small id="nuke-note">Win 3 in a row to unlock</small>
+      </button>
+
+      <p id="hint" class="hint">Hover a throw, or tap ?, to see what it beats.</p>
+    </main>
+  </div>
+
+  <!-- How to Play popup -->
+  <div class="backdrop" id="modal-how" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="how-title">
+      <button class="modal-x" type="button" data-close aria-label="Close">✕</button>
+      <h2 id="how-title">How to Play</h2>
+      <ol class="steps">
+        <li><b>Pick a throw.</b> The CPU picks at the same time.</li>
+        <li><b>Every throw beats 3 and loses to 3.</b> Same throw is a tie.</li>
+        <li><b>Win 3 in a row</b> to unlock the <b>☢️ Nuke</b>. It beats everything and always scores. Ties and losses reset your streak.</li>
+        <li><b>One Nuke per match</b>, for you and the CPU. Nuke vs Nuke is a tie.</li>
+        <li>First to the target score wins the match!</li>
+      </ol>
+
+      <h3>Who beats who</h3>
+      <div class="matchups" id="matchups"></div>
+
+      <p class="tip">Tip: keys <kbd>1</kbd>–<kbd>7</kbd> pick a throw, <kbd>N</kbd> fires the Nuke.</p>
+      <button class="btn btn-mint" type="button" data-close>Got it!</button>
+    </div>
+  </div>
+
+  <!-- Match over popup -->
+  <div class="backdrop" id="modal-end" hidden>
+    <div class="modal end" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div class="end-emoji" id="end-emoji">🏆</div>
+      <h2 id="end-title">You win!</h2>
+      <p id="end-score" class="end-score"></p>
+      <div class="end-actions">
+        <button class="btn btn-coral" type="button" id="btn-again">Play again</button>
+        <button class="btn" type="button" id="btn-end-home">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <script src="rules.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
