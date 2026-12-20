@@ -1,6 +1,29 @@
 # Ultra RPS: By Paz&Genie
 
-Rock Paper Scissors with 7 throws and a Nuke. Open `index.html` in a browser to play: no install or build step.
+Rock Paper Scissors with 7 throws and a Nuke.
+
+## Play it
+
+- **Quick look:** open `public/index.html` in a browser. No install needed.
+- **With the server:** `npm install`, then `npm start`, and open `http://localhost:3000`.
+
+## Put it online with a password (Railway)
+
+1. On [railway.com](https://railway.com): **New Project → Deploy from GitHub repo**, and pick this
+   repository. If the code isn't on your main branch yet, choose the branch in the service's
+   **Settings → Source**.
+2. Open the service's **Variables** tab and add `SITE_PASSWORD` with the password you want.
+3. **Settings → Networking → Generate Domain** gives you a link like `https://something.up.railway.app`.
+4. Share the link and the password. Everyone types the password once, and their browser
+   remembers it for 30 days. Changing `SITE_PASSWORD` logs everybody out.
+
+Notes:
+- Without `SITE_PASSWORD` the site is open to anyone with the link.
+- Wrong passwords are limited to 10 tries per 15 minutes per visitor.
+- Free alternative: Render's free "Web Service" tier works the same way (build `npm install`,
+  start `npm start`, add `SITE_PASSWORD` under Environment). It goes to sleep after 15 idle minutes,
+  so the first visit then takes about a minute to wake up.
+- A static host such as GitHub Pages can't check a password, so use one of the above.
 
 ## Rules
 
@@ -27,7 +50,12 @@ A match is first to 3, 5, 7 or 10 points. First-to-3 games have no Nuke, since 3
 
 ## Files
 
-- `rules.js`: who beats who (the single source of truth)
-- `game.js`: game flow, CPU and UI
-- `style.css`: the look
-- `scripts/check-rules.js`: run `node scripts/check-rules.js` to confirm the rules have no contradictions
+```
+public/index.html        the page
+public/rules.js          who beats who (the single source of truth)
+public/game.js           game flow, CPU and UI
+public/style.css         the look (and the password page)
+server/index.js          web server
+server/auth.js           optional site password (SITE_PASSWORD)
+scripts/check-rules.js   `npm test`: confirms the rules have no contradictions
+```

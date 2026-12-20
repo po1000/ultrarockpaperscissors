@@ -1,5 +1,5 @@
 // Checks rules.js against the rule sheet: run with `node scripts/check-rules.js`.
-const { THROWS, ORDER, beatenBy, outcome } = require('../rules.js');
+const { THROWS, ORDER, beatenBy, outcome } = require('../public/rules.js');
 
 // "Beaten by" lists exactly as written on the original rule sheet.
 const SHEET_BEATEN_BY = {
