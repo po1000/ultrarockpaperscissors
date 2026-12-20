@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 600" preserveAspectRatio="xMidYMax slice">
+  <!-- "Incoming!" The Nuke drops in and everyone else runs for it. -->
+  <defs>
+    <g id="eye"><circle r="11" fill="#fff"/><circle r="5" cx="-3" fill="#2b2d42" stroke="none"/></g>
+    <g id="eyeR"><circle r="11" fill="#fff"/><circle r="5" cx="3" fill="#2b2d42" stroke="none"/></g>
+    <path id="sweat" d="M0,-16 Q9,-2 0,6 Q-9,-2 0,-16 Z" fill="#bfe6ff"/>
+  </defs>
+
+  <g fill="none" stroke="#2b2d42" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Sky: clouds -->
+    <g fill="#ffffff">
+      <path d="M140,150 q10,-40 50,-30 q20,-35 60,-15 q40,-10 45,30 q30,10 10,35 h-160 q-30,-5 -5,-20 Z"/>
+      <path d="M1480,120 q10,-35 45,-25 q20,-30 55,-12 q38,-8 40,28 q28,10 8,32 h-140 q-28,-6 -8,-23 Z"/>
+      <path d="M560,90 q8,-26 34,-18 q16,-22 42,-8 q28,-6 30,20 q20,8 6,22 h-104 q-22,-4 -8,-16 Z"/>
+      <path d="M1180,70 q8,-24 32,-16 q15,-20 38,-6 q26,-5 28,18 q18,8 5,20 h-96 q-20,-4 -7,-16 Z"/>
+    </g>
+
+    <!-- Ground and grass -->
+    <path d="M-20,505 Q200,480 420,500 T860,498 T1300,502 T1820,496" />
+    <path d="M60,520 l8,-16 l6,16 M330,518 l8,-16 l6,16 M980,520 l8,-16 l6,16 M1240,522 l8,-16 l6,16" stroke-width="4"/>
+
+    <!-- Target where the Nuke will land -->
+    <ellipse cx="900" cy="512" rx="120" ry="22" stroke-dasharray="14 12"/>
+    <ellipse cx="900" cy="512" rx="55" ry="10"/>
+    <path d="M880,512 h40 M900,505 v14" stroke-width="4"/>
+
+    <!-- ☢️ The Nuke: falling, grinning -->
+    <g transform="rotate(12 900 240)">
+      <path d="M842,96 L812,48 L870,72 Z M958,96 L988,48 L930,72 Z M900,80 L900,30" fill="#e8eaf3"/>
+      <rect x="868" y="70" width="64" height="34" rx="8" fill="#e8eaf3"/>
+      <ellipse cx="900" cy="230" rx="78" ry="135" fill="#ffd166"/>
+      <circle cx="900" cy="280" r="40" fill="#fff6e5"/>
+      <path d="M900,280 L885,254 A30,30 0 0,1 915,254 Z M900,280 L930,280 A30,30 0 0,1 915,306 Z M900,280 L885,306 A30,30 0 0,1 870,280 Z" fill="#2b2d42" stroke-width="2"/>
+      <circle cx="900" cy="280" r="7" fill="#fff6e5" stroke-width="3"/>
+      <use href="#eye" x="875" y="185"/><use href="#eye" x="925" y="185"/>
+      <path d="M862,168 l26,8 M938,168 l-26,8"/>
+      <path d="M876,215 Q900,238 926,212"/>
+    </g>
+    <path d="M790,40 v60 M1010,50 v55 M760,140 v45 M1040,150 v40" stroke-width="4" stroke-dasharray="10 12"/>
+
+    <!-- LEFT: everyone runs left -->
+
+    <!-- ✂️ Scissors, running on their handles -->
+    <g>
+      <path d="M700,390 L640,268 L660,262 Z" fill="#e8eaf3"/>
+      <path d="M700,390 L758,262 L740,256 Z" fill="#e8eaf3"/>
+      <path d="M700,400 L672,452 M700,400 L736,446"/>
+      <circle cx="664" cy="470" r="22" fill="#ffe4ec"/>
+      <circle cx="744" cy="466" r="22" fill="#ffe4ec"/>
+      <circle cx="700" cy="392" r="30" fill="#ffe4ec"/>
+      <use href="#eye" x="689" y="386"/><use href="#eye" x="713" y="386"/>
+      <path d="M690,408 q10,-8 20,0"/>
+      <use href="#sweat" x="742" y="360"/>
+      <path d="M780,430 h40 M790,455 h35" stroke-width="4"/>
+    </g>
+
+    <!-- 📄 Paper, as a paper plane zooming away -->
+    <g>
+      <path d="M430,300 L600,250 L565,325 Z" fill="#e6f3ff"/>
+      <path d="M430,300 L565,325 L540,350 Z" fill="#ffffff"/>
+      <path d="M430,300 L600,250"/>
+      <use href="#eye" x="490" y="296"/><use href="#eye" x="516" y="290"/>
+      <path d="M492,318 q12,-6 22,0"/>
+      <path d="M620,270 h50 M615,300 h40 M610,328 h30" stroke-width="4" stroke-dasharray="12 10"/>
+    </g>
+
+    <!-- 🪨 Rock, rolling -->
+    <g transform="translate(28 0)">
+      <path d="M352,498 Q330,452 362,418 Q392,382 446,392 Q500,398 512,448 Q522,494 482,502 Z" fill="#efe6dc"/>
+      <path d="M378,430 q12,-10 26,-4 M470,470 q10,4 14,14" stroke-width="3"/>
+      <use href="#eye" x="410" y="440"/><use href="#eye" x="442" y="438"/>
+      <path d="M396,426 l22,4 M458,424 l-18,6"/>
+      <ellipse cx="426" cy="470" rx="12" ry="9" fill="#2b2d42" stroke="none"/>
+      <path d="M535,420 h38 M540,450 h44 M532,480 h30" stroke-width="4"/>
+    </g>
+
+    <!-- 🦖 Dinosaur, running for its life -->
+    <g>
+      <path d="M262,402 Q330,390 372,334 Q352,410 290,440 Z" fill="#dcf6e3"/>
+      <ellipse cx="236" cy="420" rx="70" ry="52" fill="#dcf6e3"/>
+      <path d="M206,470 l-12,30 h-26 M262,466 l18,34 h26" stroke-width="10"/>
+      <path d="M190,320 Q150,312 112,326 Q100,344 112,352 L176,352 Q182,372 112,378 Q114,394 160,396 Q210,396 222,372 Q238,330 190,320 Z" fill="#dcf6e3"/>
+      <path d="M118,352 l8,10 l8,-10 l8,10 l8,-10 M122,378 l8,-10 l8,10 l8,-10" stroke-width="3"/>
+      <use href="#eye" x="168" y="334"/>
+      <path d="M156,318 l24,6"/>
+      <path d="M196,420 l-24,10 M204,436 l-20,14" stroke-width="6"/>
+      <path d="M248,408 q10,-6 20,0 M262,384 q8,-4 16,0" stroke-width="3"/>
+      <use href="#sweat" x="210" y="300"/>
+      <path d="M330,450 h40 M320,480 h44" stroke-width="4"/>
+    </g>
+
+    <!-- RIGHT: everyone runs right -->
+
+    <!-- 🏰 Bouncy Castle, boinging away -->
+    <g>
+      <ellipse cx="1110" cy="508" rx="70" ry="10" fill="#2b2d42" fill-opacity="0.15" stroke="none"/>
+      <path d="M1046,300 v-30 l18,10 M1174,300 v-30 l18,10" stroke-width="4"/>
+      <path d="M1036,460 Q1030,330 1040,318 Q1048,296 1066,312 Q1082,290 1098,312 Q1112,290 1126,312 Q1140,290 1156,312 Q1172,296 1180,318 Q1190,330 1184,460 Q1110,474 1036,460 Z" fill="#fff2c7"/>
+      <circle cx="1046" cy="306" r="18" fill="#ffe4ec"/><circle cx="1174" cy="306" r="18" fill="#ffe4ec"/>
+      <path d="M1084,462 v-38 q26,-30 52,0 v38" fill="#ffe4ec"/>
+      <use href="#eyeR" x="1094" y="370"/><use href="#eyeR" x="1128" y="370"/>
+      <ellipse cx="1112" cy="400" rx="12" ry="9" fill="#2b2d42" stroke="none"/>
+      <path d="M1060,478 q-8,10 -18,12 M1160,478 q8,10 18,12" stroke-width="4"/>
+      <path d="M1000,360 h-36 M1006,400 h-44 M1000,440 h-30" stroke-width="4"/>
+    </g>
+
+    <!-- 🔪 Knife, sprinting -->
+    <g>
+      <path d="M1330,450 L1330,300 Q1400,330 1392,450 Z" fill="#e8eaf3"/>
+      <rect x="1322" y="446" width="78" height="20" rx="8" fill="#2b2d42" fill-opacity="0.25"/>
+      <path d="M1346,466 l-16,34 M1376,466 l20,32" stroke-width="7"/>
+      <use href="#eyeR" x="1352" y="372"/><use href="#eyeR" x="1376" y="374"/>
+      <path d="M1352,404 q12,-8 24,0"/>
+      <use href="#sweat" x="1318" y="330"/>
+      <path d="M1290,380 h-34 M1296,420 h-40" stroke-width="4"/>
+    </g>
+
+    <!-- 🚄 Bullet Train, already leaving -->
+    <g>
+      <path d="M1480,530 H1820 M1480,546 H1820" stroke-width="4"/>
+      <path d="M1500,530 v16 M1540,530 v16 M1580,530 v16 M1620,530 v16 M1660,530 v16 M1700,530 v16 M1740,530 v16 M1780,530 v16" stroke-width="3"/>
+      <path d="M1490,520 V430 Q1490,416 1506,416 H1690 Q1790,420 1810,500 Q1812,520 1790,520 Z" fill="#ece3ff"/>
+      <path d="M1490,490 H1806" stroke-width="4"/>
+      <rect x="1512" y="438" width="40" height="30" rx="8" fill="#ffffff"/>
+      <rect x="1566" y="438" width="40" height="30" rx="8" fill="#ffffff"/>
+      <rect x="1620" y="438" width="40" height="30" rx="8" fill="#ffffff"/>
+      <path d="M1690,436 Q1752,440 1776,476 H1690 Z" fill="#ffffff"/>
+      <use href="#eyeR" x="1714" y="456"/><use href="#eyeR" x="1740" y="458"/>
+      <circle cx="1530" cy="522" r="9" fill="#2b2d42" stroke="none"/><circle cx="1760" cy="522" r="9" fill="#2b2d42" stroke="none"/>
+      <path d="M1460,440 h-50 M1452,470 h-60 M1460,500 h-44" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

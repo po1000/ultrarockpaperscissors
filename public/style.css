@@ -20,34 +20,73 @@ body {
   font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
   color: var(--ink);
   background-color: var(--cream);
-  background-image: radial-gradient(rgba(43, 45, 66, 0.07) 2px, transparent 2px);
-  background-size: 26px 26px;
+}
+
+/* Faint story scene across the bottom half, behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50vh;
+  background: url('scene.svg') center bottom / cover no-repeat;
+  opacity: 0.17;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .app {
+  position: relative;
+  z-index: 1;
   max-width: 680px;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 18px 16px 40px;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* ---------- Title ---------- */
 .title {
-  margin: 6px 0 18px;
+  margin: 0 0 26px;
   text-align: center;
-  font-size: clamp(2.1rem, 7vw, 3.2rem);
+  font-size: clamp(3.2rem, 13vw, 7rem);
   font-weight: 700;
-  line-height: 1.1;
-  color: var(--sun);
-  -webkit-text-stroke: 2.5px var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 0 4px 0 var(--ink);
-  letter-spacing: 0.5px;
+  line-height: 0.95;
+  letter-spacing: 1px;
+}
+/* Smaller title during a match, so the board fits */
+.app.in-game .title { font-size: clamp(2.6rem, 10vw, 4.2rem); margin-bottom: 18px; }
+
+/* Outline layer underneath (ink), sunny gradient layer exactly on top: no offset, no seams. */
+.title-main {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  -webkit-text-stroke: 9px var(--ink);
+}
+.title-main::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, #fff0b8 0%, #ffd166 48%, #ff9f43 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .title .byline {
-  display: inline-block;
-  font-size: 0.55em;
+  display: block;
+  margin-top: 8px;
+  font-size: 0.36em;
+  letter-spacing: 0.5px;
   color: var(--coral);
-  transform: rotate(-3deg);
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+  transform: rotate(-2deg);
 }
 
 /* ---------- Buttons ---------- */
@@ -230,14 +269,14 @@ body {
   align-items: center;
   gap: 0;
   min-width: 240px;
-  background: var(--grey);
-  opacity: 0.75;
+  background: #ececf0;
+  color: #6b6d80;
 }
 .nuke .nuke-name { font-size: 1.2rem; }
 .nuke.off .nuke-name { text-decoration: line-through; }
 .nuke small { font-size: 0.8rem; font-weight: 500; }
 .nuke.ready {
-  opacity: 1;
+  color: var(--ink);
   background: repeating-linear-gradient(-45deg, var(--sun) 0 16px, #ffe29a 16px 32px);
   animation: glow 1.2s ease-in-out infinite;
 }

@@ -56,7 +56,7 @@ function loginPage(next, error) {
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css"></head>
 <body><div class="app">
-<h1 class="title">Ultra RPS: <span class="byline">By Paz&amp;Genie</span></h1>
+<h1 class="title"><span class="title-main" data-text="Ultra RPS:">Ultra RPS:</span> <span class="byline">By Paz&amp;Genie</span></h1>
 <main class="screen start">
 <div class="parade" aria-hidden="true"><span>🪨</span><span>📄</span><span>✂️</span><span>🏰</span><span>🔪</span><span>🦖</span><span>🚄</span></div>
 <form class="login-card" method="post" action="/login">
@@ -85,8 +85,8 @@ function install(app) {
     res.redirect(next);
   });
   app.use((req, res, next) => {
-    // The login page needs its stylesheet; Railway's health check needs /healthz.
-    if (req.path === '/style.css' || req.path === '/healthz') return next();
+    // The login page needs its stylesheet and background; Railway's health check needs /healthz.
+    if (req.path === '/style.css' || req.path === '/scene.svg' || req.path === '/healthz') return next();
     if (isAuthed(req.headers.cookie)) return next();
     res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
   });

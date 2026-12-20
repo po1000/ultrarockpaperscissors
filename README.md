@@ -55,6 +55,7 @@ public/index.html        the page
 public/rules.js          who beats who (the single source of truth)
 public/game.js           game flow, CPU and UI
 public/style.css         the look (and the password page)
+public/scene.svg         the faint "Incoming Nuke!" background scene
 server/index.js          web server
 server/auth.js           optional site password (SITE_PASSWORD)
 scripts/check-rules.js   `npm test`: confirms the rules have no contradictions

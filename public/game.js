@@ -92,6 +92,7 @@
   function showScreen(name) {
     el.start.hidden = name !== 'start';
     el.game.hidden = name !== 'game';
+    el.app.classList.toggle('in-game', name === 'game');
   }
 
   document.querySelectorAll('.chip').forEach((chip) => {
