@@ -126,6 +126,7 @@ body {
   background: var(--white);
   cursor: pointer;
 }
+.target-note { margin: -10px 0 0; font-size: 0.95rem; font-weight: 600; color: #d64545; }
 .chip[aria-pressed="true"] { background: var(--sun); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12); }
 
 /* ---------- Game screen ---------- */
@@ -184,7 +185,7 @@ body {
 .dot.on { background: var(--sun); }
 .streak .nuke-icon { font-size: 1.15rem; opacity: 0.25; filter: grayscale(1); }
 .streak.ready .nuke-icon { opacity: 1; filter: none; animation: pulse 1s ease-in-out infinite; }
-.streak.used .dot, .streak.used .nuke-icon { opacity: 0.2; }
+.streak.off { visibility: hidden; }
 
 .result {
   min-height: 2.8em;
@@ -232,6 +233,7 @@ body {
   opacity: 0.75;
 }
 .nuke .nuke-name { font-size: 1.2rem; }
+.nuke.off .nuke-name { text-decoration: line-through; }
 .nuke small { font-size: 0.8rem; font-weight: 500; }
 .nuke.ready {
   opacity: 1;

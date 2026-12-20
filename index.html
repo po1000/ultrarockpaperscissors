@@ -26,10 +26,12 @@
 
       <div class="target-picker" role="group" aria-label="Match length">
         <span>First to</span>
+        <button class="chip" type="button" data-target="3" aria-pressed="false">3</button>
         <button class="chip" type="button" data-target="5" aria-pressed="true">5</button>
         <button class="chip" type="button" data-target="7" aria-pressed="false">7</button>
         <button class="chip" type="button" data-target="10" aria-pressed="false">10</button>
       </div>
+      <p id="target-note" class="target-note" hidden>☢️ No Nuke in first-to-3 games</p>
 
       <button id="btn-play" class="btn btn-coral btn-big" type="button">▶ Play</button>
     </main>
@@ -80,8 +82,8 @@
         <li><b>Pick a throw.</b> The CPU picks at the same time.</li>
         <li><b>Every throw beats 3 and loses to 3.</b> Same throw is a tie.</li>
         <li><b>Win 3 in a row</b> to unlock the <b>☢️ Nuke</b>. It beats everything and always scores. Ties and losses reset your streak.</li>
-        <li><b>One Nuke per match</b>, for you and the CPU. Nuke vs Nuke is a tie.</li>
-        <li>First to the target score wins the match!</li>
+        <li><b>Used your Nuke?</b> Win 3 in a row again to get another, so you can nuke more than once a match. The CPU plays by the same rules, and Nuke vs Nuke is a tie.</li>
+        <li>First to the target score wins the match! <b>First-to-3 games have no Nuke.</b></li>
       </ol>
 
       <h3>Who beats who</h3>

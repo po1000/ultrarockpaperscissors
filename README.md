@@ -16,9 +16,14 @@ Every throw beats 3 and loses to 3:
 | 🦖 Dinosaur | Rock, Knife, Paper | Scissors, Bullet Train, Bouncy Castle |
 | 🚄 Bullet Train | Scissors, Knife, Dinosaur | Rock, Paper, Bouncy Castle |
 
-**☢️ Nuke:** unlocked by winning 3 throws in a row (a tie or loss resets the streak). It beats everything and always scores. Each player, CPU included, can use one Nuke per match. Nuke vs Nuke is a tie.
+**☢️ Nuke:** unlocked by winning 3 throws in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
 
-A match is first to 5, 7 or 10 points.
+- Using it spends it. Win 3 in a row again to get another, so a player can nuke more than once a match.
+- The throw won with a Nuke doesn't count toward the next streak.
+- You hold at most one Nuke at a time. Wins while holding one don't build a second.
+- The CPU plays by the same rules.
+
+A match is first to 3, 5, 7 or 10 points. First-to-3 games have no Nuke, since 3 wins in a row already ends the match.
 
 ## Files
 

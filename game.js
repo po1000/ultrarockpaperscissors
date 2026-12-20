@@ -11,8 +11,9 @@
   const emojis = (ids) => ids.map((id) => THROWS[id].emoji).join(' ');
   const names = (ids) => ids.map((id) => THROWS[id].name).join(', ');
 
-  const newPlayer = () => ({ score: 0, streak: 0, nuke: 'locked' }); // nuke: locked | ready | used
+  const newPlayer = () => ({ score: 0, streak: 0, nuke: 'locked' }); // nuke: locked | ready
   const state = { target: 5, busy: false, over: false, you: newPlayer(), cpu: newPlayer() };
+  const nukeOn = () => state.target > STREAK_FOR_NUKE; // first-to-3 would end before a nuke could matter
 
   const el = {
     start: $('#screen-start'),
@@ -58,7 +59,7 @@
 
   function showHint(id) {
     if (id === 'nuke') {
-      el.hint.textContent = '☢️ Nuke beats everything. One per match.';
+      el.hint.textContent = '☢️ Nuke beats everything. Win 3 in a row again to recharge it.';
       return;
     }
     const t = THROWS[id];
@@ -83,7 +84,7 @@
   special.className = 'mu special';
   special.innerHTML = `
     <span class="self">☢️ Nuke Bomb</span>
-    <span class="col"><span class="tag">Beats</span>Everything! Unlocked by 3 wins in a row.</span>`;
+    <span class="col"><span class="tag">Beats</span>Everything! Unlocked by 3 wins in a row, and again after each use.</span>`;
   mu.append(special);
 
   /* ---------- Screens ---------- */
@@ -96,6 +97,7 @@
     chip.addEventListener('click', () => {
       document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
       state.target = Number(chip.dataset.target);
+      $('#target-note').hidden = nukeOn();
     });
   });
 
@@ -121,9 +123,10 @@
 
     const n = state.you.nuke;
     el.nuke.classList.toggle('ready', n === 'ready');
+    el.nuke.classList.toggle('off', !nukeOn());
     el.nuke.disabled = n !== 'ready' || state.busy || state.over;
-    if (n === 'ready') el.nukeNote.textContent = 'Ready! Beats everything';
-    else if (n === 'used') el.nukeNote.textContent = 'Used this match';
+    if (!nukeOn()) el.nukeNote.textContent = 'Off in first-to-3 games';
+    else if (n === 'ready') el.nukeNote.textContent = 'Ready! Beats everything';
     else {
       const left = STREAK_FOR_NUKE - state.you.streak;
       el.nukeNote.textContent = `Win ${left} more in a row to unlock`;
@@ -138,7 +141,7 @@
     for (let i = 0; i < STREAK_FOR_NUKE; i++) html += `<span class="dot${i < filled ? ' on' : ''}"></span>`;
     html += '<span class="nuke-icon">☢️</span>';
     node.innerHTML = html;
-    node.className = `streak ${p.nuke === 'ready' ? 'ready' : ''} ${p.nuke === 'used' ? 'used' : ''}`;
+    node.className = `streak ${p.nuke === 'ready' ? 'ready' : ''} ${nukeOn() ? '' : 'off'}`;
   }
 
   function resetBubble(node, text) {
@@ -195,9 +198,11 @@
       winner.streak = 0;
       return false;
     }
+    if (winner.nuke === 'ready' || !nukeOn()) return false; // holding one already: no stacking
     winner.streak += 1;
-    if (winner.streak >= STREAK_FOR_NUKE && winner.nuke === 'locked') {
+    if (winner.streak >= STREAK_FOR_NUKE) {
       winner.nuke = 'ready';
+      winner.streak = 0;
       return true;
     }
     return false;
@@ -225,8 +230,9 @@
     resetBubble(el.pickYou, info(youPick).emoji);
     resetBubble(el.pickCpu, info(cpuPick).emoji);
 
-    if (youPick === 'nuke') state.you.nuke = 'used';
-    if (cpuPick === 'nuke') state.cpu.nuke = 'used';
+    // Using a nuke spends it: a new one needs 3 fresh wins in a row.
+    if (youPick === 'nuke') { state.you.nuke = 'locked'; state.you.streak = 0; }
+    if (cpuPick === 'nuke') { state.cpu.nuke = 'locked'; state.cpu.streak = 0; }
     if (youPick === 'nuke' || cpuPick === 'nuke') nukeFx();
 
     const r = outcome(youPick, cpuPick);
