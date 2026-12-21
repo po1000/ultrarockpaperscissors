@@ -18,7 +18,7 @@
     <!-- Start screen -->
     <main id="screen-start" class="screen start">
       <div class="parade" aria-hidden="true">
-        <span>🪨</span><span>📄</span><span>✂️</span><span>🏰</span><span>🔪</span><span>🦖</span><span>🚄</span>
+        <img src="icons/rock.svg" alt=""><img src="icons/paper.svg" alt=""><img src="icons/scissors.svg" alt=""><img src="icons/bouncyCastle.svg" alt=""><img src="icons/knife.svg" alt=""><img src="icons/dinosaur.svg" alt=""><img src="icons/bulletTrain.svg" alt="">
       </div>
       <p class="tagline">Rock, Paper, Scissors… plus a castle, a knife, a dinosaur, a bullet train... so yeah um... good luck!</p>
 
@@ -29,7 +29,7 @@
           <span class="setting-label">First to <b id="target-value">5</b></span>
           <input type="range" id="target" min="3" max="21" step="1" value="5">
         </label>
-        <p id="target-note" class="target-note" hidden>☢️ No Nuke in first-to-3 games</p>
+        <p id="target-note" class="target-note" hidden><img class="ico" src="icons/nuke.svg" alt=""> No Nuke in first-to-3 games</p>
         <div class="setting">
           <span class="setting-label">🤖 Bot level</span>
           <div class="seg" role="group" aria-label="Bot level">
@@ -60,16 +60,16 @@
 
       <section class="arena" id="arena" aria-label="Arena">
         <div class="fighter left">
-          <div class="bubble" id="pick-you">✊</div>
+          <div class="bubble" id="pick-you"><img src="icons/fist.svg" alt="Waiting"></div>
           <div class="streak" id="streak-you" aria-label="Your win streak"></div>
         </div>
         <div class="vs" id="vs" aria-hidden="true">
           <svg viewBox="0 0 100 100"><polygon points="50.0,2.0 59.1,16.2 74.0,8.4 74.7,25.3 91.6,26.0 83.8,40.9 98.0,50.0 83.8,59.1 91.6,74.0 74.7,74.7 74.0,91.6 59.1,83.8 50.0,98.0 40.9,83.8 26.0,91.6 25.3,74.7 8.4,74.0 16.2,59.1 2.0,50.0 16.2,40.9 8.4,26.0 25.3,25.3 26.0,8.4 40.9,16.2"/></svg>
           <span>VS</span>
         </div>
-        <div class="burst" id="burst" aria-hidden="true">💥</div>
+        <div class="burst" id="burst" aria-hidden="true"><img src="icons/burst.svg" alt=""></div>
         <div class="fighter right">
-          <div class="bubble" id="pick-them">✊</div>
+          <div class="bubble" id="pick-them"><img src="icons/fist.svg" alt="Waiting"></div>
           <div class="streak" id="streak-them" aria-label="Opponent win streak"></div>
         </div>
       </section>
@@ -84,7 +84,7 @@
 
       <button id="btn-nuke" class="btn nuke" type="button" disabled>
         <span class="key" aria-hidden="true">N</span>
-        <span class="nuke-name" id="nuke-name">☢️ Nuke</span>
+        <span class="nuke-name" id="nuke-name"><img class="ico" src="icons/nuke.svg" alt=""> Nuke</span>
         <small id="nuke-note">Win 3 in a row to unlock</small>
       </button>
 
@@ -108,7 +108,7 @@
         <li><b>Wait for "Rock! Paper! Scissors! Shoot!"</b> Pick your object on <b>Shoot!</b> You get 2 seconds, and you can't pick early.</li>
         <li><b>Too slow?</b> The other player gets the point. If nobody picks, nobody scores.</li>
         <li><b>Every object beats 3 others and loses to 3.</b> Same object is a tie.</li>
-        <li><b>Win 3 turns in a row to earn a ☢️ Nuke.</b> It beats everything (Nuke vs Nuke is a tie). Save up as many as you earn and use one per turn. First-to-3 games have no Nuke.</li>
+        <li><b>Win 3 turns in a row to earn a <img class="ico" src="icons/nuke.svg" alt=""> Nuke.</b> It beats everything (Nuke vs Nuke is a tie). Save up as many as you earn and use one per turn. First-to-3 games have no Nuke.</li>
         <li>Play the <b>🤖 Bot</b> (the computer) or <b>👥 a friend</b> online. First to the target score wins!</li>
       </ol>
 

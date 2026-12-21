@@ -8,8 +8,17 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const info = (id) => (id === 'nuke' ? NUKE : THROWS[id]);
-  const label = (id) => `${info(id).emoji} ${info(id).name}`;
-  const emojis = (ids) => ids.map((id) => THROWS[id].emoji).join(' ');
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icon = (id, title) => `<img class="ico" src="${info(id).icon}" alt="${title ? esc(info(id).name) : ''}"${title ? ` title="${esc(title)}"` : ''}>`;
+  const label = (id) => `${icon(id)}<b>${info(id).name}</b>`;
+  const icons = (ids, why) => ids.map((id) => icon(id, why ? why(id) : info(id).name)).join('');
+  const NUKE_ICO = icon('nuke');
+  /** Put an object's picture (or the waiting fist, or "no pick") in a bubble. */
+  function setBubble(node, what) {
+    if (what === 'fist') node.innerHTML = '<img src="icons/fist.svg" alt="Waiting">';
+    else if (!what) node.innerHTML = '<span class="zzz" aria-label="No pick">💤</span>';
+    else node.innerHTML = `<img src="${info(what).icon}" alt="${info(what).name}">`;
+  }
   const names = (ids) => ids.map((id) => THROWS[id].name).join(', ');
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
@@ -67,9 +76,9 @@
     b.className = 'choice';
     b.dataset.id = id;
     b.disabled = true;
-    b.style.setProperty('--tint', t.tint);
+    b.style.setProperty('--tint', t.color);
     b.setAttribute('aria-label', `${t.name} (key ${i + 1}). Beats ${names(t.beats)}. Loses to ${names(beatenBy(id))}.`);
-    b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span><span class="e" aria-hidden="true">${t.emoji}</span><span class="n">${t.name}</span>`;
+    b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span><span class="e" aria-hidden="true"><img src="${t.icon}" alt=""></span><span class="n">${t.name}</span>`;
     b.addEventListener('click', () => choose(id));
     b.addEventListener('mouseenter', () => showHint(id));
     b.addEventListener('focus', () => showHint(id));
@@ -93,8 +102,8 @@
   const defaultHint = () => (!settings.hints ? '' : touch ? 'Tap ? to see who beats who.' : 'Hover an object to see what it beats.');
   function showHint(id) {
     if (!settings.hints) return;
-    if (id === 'nuke') { el.hint.textContent = '☢️ Nuke beats everything. Every 3 wins in a row earns another.'; return; }
-    el.hint.textContent = `${THROWS[id].emoji} beats ${emojis(THROWS[id].beats)}  ·  loses to ${emojis(beatenBy(id))}`;
+    if (id === 'nuke') { el.hint.innerHTML = `${NUKE_ICO} Nuke beats everything. Every 3 wins in a row earns another.`; return; }
+    el.hint.innerHTML = `${icon(id)} beats ${icons(THROWS[id].beats)} <span class="sep">·</span> loses to ${icons(beatenBy(id))}`;
   }
   function clearHint() { el.hint.textContent = defaultHint(); }
   clearHint();
@@ -105,16 +114,17 @@
     const t = THROWS[id];
     const row = document.createElement('div');
     row.className = 'mu';
-    row.style.setProperty('--tint', t.tint);
+    row.style.setProperty('--tint', t.color);
+    const why = (w, l) => R.describe(w, l, THROWS[w].name, THROWS[l].name);
     row.innerHTML = `
-      <span class="self">${t.emoji} ${t.name}</span>
-      <span class="col"><span class="tag">Beats</span><span class="ems" title="${names(t.beats)}">${emojis(t.beats)}</span></span>
-      <span class="col"><span class="tag">Loses to</span><span class="ems" title="${names(beatenBy(id))}">${emojis(beatenBy(id))}</span></span>`;
+      <span class="self"><span class="swatch"><img src="${t.icon}" alt=""></span>${t.name}</span>
+      <span class="col"><span class="tag">Beats</span><span class="ems">${icons(t.beats, (l) => why(id, l))}</span></span>
+      <span class="col"><span class="tag">Loses to</span><span class="ems">${icons(beatenBy(id), (w) => why(w, id))}</span></span>`;
     mu.append(row);
   });
   const special = document.createElement('div');
   special.className = 'mu special';
-  special.innerHTML = '<span class="self">☢️ Nuke Bomb</span><span class="col"><span class="tag">Beats</span>Everything! Earn one for every 3 wins in a row.</span>';
+  special.innerHTML = `<span class="self"><span class="swatch"><img src="${NUKE.icon}" alt=""></span>Nuke Bomb</span><span class="col"><span class="tag">Beats</span>Everything! Earn one for every 3 wins in a row.</span>`;
   mu.append(special);
 
   /* ---------- Start screen settings ---------- */
@@ -172,7 +182,7 @@
     const n = view.me.nukes;
     const left = M.STREAK_FOR_NUKE - view.me.streak;
     el.nuke.classList.toggle('ready', n > 0);
-    el.nukeName.textContent = n > 1 ? `☢️ Nuke ×${n}` : '☢️ Nuke';
+    el.nukeName.innerHTML = `${NUKE_ICO} Nuke${n > 1 ? ` ×${n}` : ''}`;
     el.nukeNote.textContent = n > 0
       ? `Ready! ${left} more win${left === 1 ? '' : 's'} in a row for another`
       : `Win ${left} more in a row to unlock`;
@@ -183,7 +193,7 @@
     node.hidden = !on;
     let html = '';
     for (let i = 0; i < M.STREAK_FOR_NUKE; i++) html += `<span class="dot${i < p.streak ? ' on' : ''}"></span>`;
-    html += `<span class="nuke-icon">☢️</span>${p.nukes > 1 ? `<span class="nuke-count">×${p.nukes}</span>` : ''}`;
+    html += `<img class="nuke-icon" src="${NUKE.icon}" alt="">${p.nukes > 1 ? `<span class="nuke-count">×${p.nukes}</span>` : ''}`;
     node.innerHTML = html;
     node.classList.toggle('ready', p.nukes > 0);
   }
@@ -202,7 +212,7 @@
 
   function resetArena() {
     el.arena.classList.remove('clash');
-    for (const b of [el.pickYou, el.pickThem]) { b.className = 'bubble'; b.textContent = '✊'; }
+    for (const b of [el.pickYou, el.pickThem]) { b.className = 'bubble'; setBubble(b, 'fist'); }
   }
   function showWord(text, dur, shoot) {
     el.word.textContent = text;
@@ -219,9 +229,9 @@
     el.bar.classList.add('on');
   }
   function stopBar() { el.bar.classList.remove('on'); }
-  function setResult(text, kind = '') {
-    el.result.hidden = !text;
-    el.result.textContent = text;
+  function setResult(html, kind = '') {
+    el.result.hidden = !html;
+    el.result.innerHTML = html;
     el.result.className = `result ${kind}`;
   }
   function pumpFists() {
@@ -251,7 +261,7 @@
       turn.open = false;
       stopBar();
       updateControls();
-      if (!turn.myPick) el.pickYou.textContent = '💤';
+      if (!turn.myPick) setBubble(el.pickYou, null);
     });
   }
 
@@ -269,7 +279,7 @@
     if (!turn.open || turn.myPick || !ctl) return;
     if (!ctl.pick(id)) return;
     turn.myPick = id;
-    el.pickYou.textContent = info(id).emoji;
+    setBubble(el.pickYou, id);
     el.pickYou.classList.add('locked');
     updateControls();
   }
@@ -288,19 +298,19 @@
   }
 
   function message(r) {
-    const them = themShort();
+    const them = esc(themShort());
     const Them = cap(them);
     switch (r.reason) {
       case 'none': return "💤 Nobody picked in time. No point.";
       case 'timeout': return r.out === 1 ? `💤 ${Them} didn't pick in time. Your point!` : `⏰ Too slow! Point to ${them}.`;
       case 'same': return `Both picked ${label(r.mine)}. It's a tie!`;
-      case 'double-nuke': return '☢️☢️ Double Nuke! Total wipeout. Tie.';
+      case 'double-nuke': return `${NUKE_ICO}${NUKE_ICO} Double Nuke! Total wipeout. Tie.`;
       case 'nuke': return r.out === 1
-        ? `☢️ Your Nuke obliterates ${label(r.theirs)}! You score! 🎉`
-        : `☢️ ${Them}'s Nuke obliterates your ${label(r.mine)}. ${Them} scores.`;
+        ? `Your ${label('nuke')} obliterates ${label(r.theirs)}! You score! 🎉`
+        : `${Them}'s ${label('nuke')} obliterates your ${label(r.mine)}. ${Them} scores.`;
       default: {
         const [w, l] = r.out === 1 ? [r.mine, r.theirs] : [r.theirs, r.mine];
-        return `${label(w)} ${THROWS[w].verb} ${label(l)}! ${r.out === 1 ? 'You score! 🎉' : `${Them} scores.`}`;
+        return `${R.describe(w, l, label(w), label(l))}! ${r.out === 1 ? 'You score! 🎉' : `${Them} scores.`}`;
       }
     }
   }
@@ -313,8 +323,8 @@
     updateControls();
     el.pickYou.className = 'bubble';
     el.pickThem.className = 'bubble';
-    el.pickYou.textContent = r.mine ? info(r.mine).emoji : '💤';
-    el.pickThem.textContent = r.theirs ? info(r.theirs).emoji : '💤';
+    setBubble(el.pickYou, r.mine);
+    setBubble(el.pickThem, r.theirs);
     if (r.mine === 'nuke' || r.theirs === 'nuke') nukeFx();
     restart(el.arena, 'clash');
 
@@ -331,8 +341,8 @@
       view.me = me;
       view.them = them;
       renderBoard();
-      if (r.unlockedMe) toast(me.nukes > 1 ? `☢️ ANOTHER NUKE! You have ${me.nukes} ☢️` : '☢️ NUKE UNLOCKED! ☢️');
-      else if (r.unlockedThem) toast(them.nukes > 1 ? `⚠️ ${cap(themShort())} now has ${them.nukes} Nukes!` : `⚠️ ${cap(themShort())} earned a Nuke!`);
+      if (r.unlockedMe) toast(`${NUKE_ICO} ${me.nukes > 1 ? `ANOTHER NUKE! You have ${me.nukes}` : 'NUKE UNLOCKED!'} ${NUKE_ICO}`);
+      else if (r.unlockedThem) toast(`⚠️ ${esc(cap(themShort()))} ${them.nukes > 1 ? `now has ${them.nukes} Nukes!` : 'earned a Nuke!'} ${NUKE_ICO}`);
     }, 260));
   }
 
@@ -340,7 +350,7 @@
   function toast(text) {
     clearTimeout(toastTimer);
     el.toast.hidden = false;
-    el.toast.textContent = text;
+    el.toast.innerHTML = text;
     restart(el.toast, 'show');
     toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2400);
   }
@@ -373,7 +383,7 @@
   });
 
   function showEnd({ won, title, score, again }) {
-    $('#end-emoji').textContent = won ? '🏆' : '💥';
+    $('#end-emoji').innerHTML = won ? '🏆' : '<img src="icons/burst.svg" alt="">';
     $('#end-title').textContent = title;
     $('#end-score').textContent = score;
     $('#end-note').textContent = '';
@@ -384,7 +394,7 @@
     openModal('#modal-end');
   }
   function showNotice(title) {
-    $('#end-emoji').textContent = '👋';
+    $('#end-emoji').innerHTML = '👋';
     $('#end-title').textContent = title;
     $('#end-score').textContent = '';
     $('#end-note').textContent = '';
@@ -620,7 +630,7 @@
         }
         if (v.phase === 'turn' && v.turn.picked[other]) themPicked();
         if (v.phase === 'paused') {
-          cancelTurn(v.connected[other] ? '⏳ Reconnecting…' : `⏳ Waiting for ${view.themName} to come back…`);
+          cancelTurn(v.connected[other] ? '⏳ Reconnecting…' : `⏳ Waiting for ${esc(view.themName)} to come back…`);
         }
         if (v.phase === 'over') {
           if (!shownOver) {

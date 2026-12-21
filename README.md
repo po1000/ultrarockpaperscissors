@@ -39,17 +39,18 @@ Each turn the game says **Rock! Paper! Scissors! Shoot!** You pick on **Shoot!**
 and you can't pick early or change your pick. Not picking in time gives the other player the point
 (it counts as a win for their streak). If nobody picks, nobody scores.
 
-Every object beats 3 and loses to 3:
+Every object beats 3 and loses to 3. Rock, Paper and Scissors keep their classic triangle, and every
+other matchup has a real-world reason:
 
-| Object | Beats | Loses to |
+| Object | Beats (and how) | Loses to |
 |---|---|---|
-| 🪨 Rock | Scissors, Knife, Bullet Train | Paper, Bouncy Castle, Dinosaur |
-| 📄 Paper | Rock, Bouncy Castle, Bullet Train | Scissors, Knife, Dinosaur |
-| ✂️ Scissors | Paper, Bouncy Castle, Dinosaur | Rock, Knife, Bullet Train |
-| 🏰 Bouncy Castle | Rock, Dinosaur, Bullet Train | Paper, Scissors, Knife |
-| 🔪 Knife | Paper, Scissors, Bouncy Castle | Rock, Dinosaur, Bullet Train |
-| 🦖 Dinosaur | Rock, Knife, Paper | Scissors, Bullet Train, Bouncy Castle |
-| 🚄 Bullet Train | Scissors, Knife, Dinosaur | Rock, Paper, Bouncy Castle |
+| 🪨 Rock | smashes Scissors · blunts Knife · (an asteroid!) wipes out Dinosaur | Paper, Bouncy Castle, Bullet Train |
+| 📄 Paper | covers Rock · clogs Bouncy Castle's air blower · covers Bullet Train's windscreen | Scissors, Knife, Dinosaur |
+| ✂️ Scissors | cut Paper · pop Bouncy Castle · snip Bullet Train's power cable | Rock, Knife, Dinosaur |
+| 🏰 Bouncy Castle | Rock bounces right off it · traps Dinosaur (tiny arms, can't climb out) · cushions Bullet Train to a stop | Paper, Scissors, Knife |
+| 🔪 Knife | slices Paper · unscrews Scissors · pops Bouncy Castle | Rock, Dinosaur, Bullet Train |
+| 🦖 Dinosaur | shreds Paper · stomps Scissors · shrugs off Knife | Rock, Bouncy Castle, Bullet Train |
+| 🚄 Bullet Train | smashes Rock to gravel · runs over Knife · flattens Dinosaur | Paper, Scissors, Bouncy Castle |
 
 **☢️ Nuke:** unlocked by winning 3 turns in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
 
@@ -73,6 +74,7 @@ public/match.js          scoring, streaks, Nukes and turn timing (shared with th
 public/game.js           the game screen, the Bot, and the online client
 public/style.css         the look (and the password page)
 public/scene.svg         the faint "Incoming Nuke!" background scene
+public/icons/            the cartoon pictures of each object (plus the Nuke, fist and burst)
 server/index.js          web server + live connection (Socket.IO)
 server/rooms.js          two-player games: links, the shared clock, rematches, reconnects
 server/auth.js           optional site password (SITE_PASSWORD)

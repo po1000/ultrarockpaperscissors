@@ -1,15 +1,15 @@
 // Checks rules.js against the rule sheet: run with `node scripts/check-rules.js`.
 const { THROWS, ORDER, beatenBy, outcome } = require('../public/rules.js');
 
-// "Beaten by" lists exactly as written on the original rule sheet.
+// "Beaten by" lists for the agreed rule sheet (each object beats 3, loses to 3).
 const SHEET_BEATEN_BY = {
-  rock: ['paper', 'bouncyCastle', 'dinosaur'],
+  rock: ['paper', 'bouncyCastle', 'bulletTrain'],
   paper: ['scissors', 'knife', 'dinosaur'],
-  scissors: ['rock', 'knife', 'bulletTrain'],
+  scissors: ['rock', 'knife', 'dinosaur'],
   bouncyCastle: ['paper', 'scissors', 'knife'],
   knife: ['rock', 'dinosaur', 'bulletTrain'],
-  dinosaur: ['scissors', 'bulletTrain', 'bouncyCastle'],
-  bulletTrain: ['rock', 'paper', 'bouncyCastle'],
+  dinosaur: ['rock', 'bouncyCastle', 'bulletTrain'],
+  bulletTrain: ['paper', 'scissors', 'bouncyCastle'],
 };
 
 const problems = [];
@@ -20,6 +20,10 @@ for (const id of ORDER) {
     problems.push(`${id}: "Beaten by" on the sheet is ${SHEET_BEATEN_BY[id]}, but the "Destroys" lists say ${beatenBy(id)}`);
   }
   if (THROWS[id].beats.length !== 3) problems.push(`${id} beats ${THROWS[id].beats.length}, expected 3`);
+  for (const b of THROWS[id].beats) {
+    const how = THROWS[id].how[b];
+    if (!how || !how.includes('{W}') || !how.includes('{L}')) problems.push(`${id} vs ${b}: missing or broken explanation`);
+  }
 }
 
 let pairs = 0;

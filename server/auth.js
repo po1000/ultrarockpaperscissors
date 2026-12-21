@@ -58,7 +58,7 @@ function loginPage(next, error) {
 <body><div class="app">
 <h1 class="title"><span class="title-main" data-text="Ultra RPS:">Ultra RPS:</span> <span class="byline">By Paz&amp;Genie</span></h1>
 <main class="screen start">
-<div class="parade" aria-hidden="true"><span>🪨</span><span>📄</span><span>✂️</span><span>🏰</span><span>🔪</span><span>🦖</span><span>🚄</span></div>
+<div class="parade" aria-hidden="true"><img src="icons/rock.svg" alt=""><img src="icons/paper.svg" alt=""><img src="icons/scissors.svg" alt=""><img src="icons/bouncyCastle.svg" alt=""><img src="icons/knife.svg" alt=""><img src="icons/dinosaur.svg" alt=""><img src="icons/bulletTrain.svg" alt=""></div>
 <form class="login-card" method="post" action="/login">
 <p class="tagline">🔒 This game is private.</p>
 <input type="hidden" name="next" value="${esc(next)}">
@@ -86,7 +86,7 @@ function install(app) {
   });
   app.use((req, res, next) => {
     // The login page needs its stylesheet and background; Railway's health check needs /healthz.
-    if (req.path === '/style.css' || req.path === '/scene.svg' || req.path === '/healthz') return next();
+    if (req.path === '/style.css' || req.path === '/scene.svg' || req.path.startsWith('/icons/') || req.path === '/healthz') return next();
     if (isAuthed(req.headers.cookie)) return next();
     res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
   });

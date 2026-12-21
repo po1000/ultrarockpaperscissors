@@ -1,18 +1,49 @@
-/* Ultra RPS rules: the single source of truth for who beats who. */
+/* Ultra RPS rules: the single source of truth for who beats who, and why.
+   Each object beats 3 and loses to 3. Rock/Paper/Scissors keep their classic triangle. */
 (function (root) {
+  // how: what happens when this object beats each one in `beats`. {W} = winner, {L} = loser.
   const THROWS = {
-    rock:         { name: 'Rock',          emoji: '🪨', verb: 'destroys', tint: '#e9d3bd', beats: ['scissors', 'knife', 'bulletTrain'] },
-    paper:        { name: 'Paper',         emoji: '📄', verb: 'covers',   tint: '#bde3ff', beats: ['rock', 'bouncyCastle', 'bulletTrain'] },
-    scissors:     { name: 'Scissors',      emoji: '✂️', verb: 'destroys', tint: '#ffbdd3', beats: ['paper', 'bouncyCastle', 'dinosaur'] },
-    bouncyCastle: { name: 'Bouncy Castle', emoji: '🏰', verb: 'destroys', tint: '#ffe27a', beats: ['rock', 'dinosaur', 'bulletTrain'] },
-    knife:        { name: 'Knife',         emoji: '🔪', verb: 'destroys', tint: '#cdd5ee', beats: ['paper', 'scissors', 'bouncyCastle'] },
-    dinosaur:     { name: 'Dinosaur',      emoji: '🦖', verb: 'destroys', tint: '#b5f0c6', beats: ['rock', 'knife', 'paper'] },
-    bulletTrain:  { name: 'Bullet Train',  emoji: '🚄', verb: 'destroys', tint: '#d5c3ff', beats: ['scissors', 'knife', 'dinosaur'] },
+    rock: {
+      name: 'Rock', emoji: '🪨', color: '#ff8a00',
+      beats: ['scissors', 'knife', 'dinosaur'],
+      how: { scissors: '{W} smashes {L}', knife: '{W} blunts {L}', dinosaur: '{W} (an asteroid!) wipes out {L}' },
+    },
+    paper: {
+      name: 'Paper', emoji: '📄', color: '#2f6bff',
+      beats: ['rock', 'bouncyCastle', 'bulletTrain'],
+      how: { rock: '{W} covers {L}', bouncyCastle: "{W} clogs {L}'s air blower", bulletTrain: "{W} covers {L}'s windscreen" },
+    },
+    scissors: {
+      name: 'Scissors', emoji: '✂️', color: '#ffd000',
+      beats: ['paper', 'bouncyCastle', 'bulletTrain'],
+      how: { paper: '{W} cut {L}', bouncyCastle: '{W} pop {L}', bulletTrain: "{W} snip {L}'s power cable" },
+    },
+    bouncyCastle: {
+      name: 'Bouncy Castle', emoji: '🏰', color: '#8f3fff',
+      beats: ['rock', 'dinosaur', 'bulletTrain'],
+      how: { rock: '{L} bounces right off {W}', dinosaur: "{W} traps {L} (tiny arms, can't climb out)", bulletTrain: '{W} cushions {L} to a stop' },
+    },
+    knife: {
+      name: 'Knife', emoji: '🔪', color: '#ff2e63',
+      beats: ['paper', 'scissors', 'bouncyCastle'],
+      how: { paper: '{W} slices {L}', scissors: '{W} unscrews {L}', bouncyCastle: '{W} pops {L}' },
+    },
+    dinosaur: {
+      name: 'Dinosaur', emoji: '🦖', color: '#ff4fb8',
+      beats: ['paper', 'scissors', 'knife'],
+      how: { paper: '{W} shreds {L}', scissors: '{W} stomps {L}', knife: '{W} shrugs off {L}' },
+    },
+    bulletTrain: {
+      name: 'Bullet Train', emoji: '🚄', color: '#13c26b',
+      beats: ['rock', 'knife', 'dinosaur'],
+      how: { rock: '{W} smashes {L} to gravel', knife: '{W} runs over {L}', dinosaur: '{W} flattens {L}' },
+    },
   };
 
   const ORDER = Object.keys(THROWS);
+  ORDER.forEach((id) => { THROWS[id].icon = `icons/${id}.svg`; });
 
-  const NUKE = { name: 'Nuke Bomb', emoji: '☢️', verb: 'obliterates' };
+  const NUKE = { name: 'Nuke Bomb', emoji: '☢️', icon: 'icons/nuke.svg' };
 
   /** Throws that beat `id`. */
   function beatenBy(id) {
@@ -29,7 +60,12 @@
     throw new Error(`No rule for ${a} vs ${b}`);
   }
 
-  const api = { THROWS, ORDER, NUKE, beatenBy, outcome };
+  /** "Rock smashes Scissors": fill a winner's line with text (or HTML) for both sides. */
+  function describe(winner, loser, W, L) {
+    return THROWS[winner].how[loser].replace('{W}', W).replace('{L}', L);
+  }
+
+  const api = { THROWS, ORDER, NUKE, beatenBy, outcome, describe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.UltraRPS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
