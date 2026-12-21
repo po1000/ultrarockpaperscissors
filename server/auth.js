@@ -1,7 +1,7 @@
 'use strict';
 // Optional site-wide password. Set SITE_PASSWORD to turn it on; leave it unset for open local play.
-// After a correct password the browser keeps a signed cookie for 30 days, so players don't have
-// to retype it.
+// After a correct password the browser keeps a signed cookie for 30 days, which also unlocks the
+// live two-player connection (Socket.IO), so players don't have to retype it.
 const crypto = require('crypto');
 const express = require('express');
 
@@ -92,4 +92,9 @@ function install(app) {
   });
 }
 
-module.exports = { install, enabled };
+function socketGuard(socket, next) {
+  if (isAuthed(socket.handshake.headers.cookie)) return next();
+  next(new Error('password required'));
+}
+
+module.exports = { install, socketGuard, enabled };

@@ -20,20 +20,30 @@
       <div class="parade" aria-hidden="true">
         <span>🪨</span><span>📄</span><span>✂️</span><span>🏰</span><span>🔪</span><span>🦖</span><span>🚄</span>
       </div>
-      <p class="tagline">Rock, Paper, Scissors… plus a castle, a knife, a dinosaur, a bullet train and one very big bomb.</p>
+      <p class="tagline">Rock, Paper, Scissors… plus a castle, a knife, a dinosaur, a bullet train... so yeah um... good luck!</p>
 
       <button id="btn-how" class="btn btn-sky btn-big" type="button">📖 How to Play</button>
 
-      <div class="target-picker" role="group" aria-label="Match length">
-        <span>First to</span>
-        <button class="chip" type="button" data-target="3" aria-pressed="false">3</button>
-        <button class="chip" type="button" data-target="5" aria-pressed="true">5</button>
-        <button class="chip" type="button" data-target="7" aria-pressed="false">7</button>
-        <button class="chip" type="button" data-target="10" aria-pressed="false">10</button>
-      </div>
-      <p id="target-note" class="target-note" hidden>☢️ No Nuke in first-to-3 games</p>
+      <section class="settings">
+        <label class="setting" for="target">
+          <span class="setting-label">First to <b id="target-value">5</b></span>
+          <input type="range" id="target" min="3" max="21" step="1" value="5">
+        </label>
+        <p id="target-note" class="target-note" hidden>☢️ No Nuke in first-to-3 games</p>
+        <div class="setting">
+          <span class="setting-label">🤖 Bot level</span>
+          <div class="seg" role="group" aria-label="Bot level">
+            <button class="chip" type="button" data-level="easy" aria-pressed="false">Easy</button>
+            <button class="chip" type="button" data-level="medium" aria-pressed="true">Medium</button>
+            <button class="chip" type="button" data-level="hard" aria-pressed="false">Hard</button>
+          </div>
+        </div>
+      </section>
 
-      <button id="btn-play" class="btn btn-coral btn-big" type="button">▶ Play</button>
+      <div class="play-buttons">
+        <button id="btn-play" class="btn btn-coral btn-big" type="button">🤖 Play the Bot</button>
+        <button id="btn-friend" class="btn btn-grape btn-big" type="button">👥 Play a Friend</button>
+      </div>
     </main>
 
     <!-- Game screen -->
@@ -41,61 +51,113 @@
       <div class="topbar">
         <button id="btn-home" class="icon-btn" type="button" aria-label="Back to start">🏠</button>
         <div class="scoreboard">
-          <div class="side you"><span class="who">You</span><span id="score-you" class="score">0</span></div>
-          <span class="target">first to <b id="target-label">5</b></span>
-          <div class="side cpu"><span class="who">CPU</span><span id="score-cpu" class="score">0</span></div>
+          <div class="side you"><span class="who" id="name-you">You</span><span id="score-you" class="score">0</span></div>
+          <div class="target"><span>first to</span><b id="target-label">5</b></div>
+          <div class="side them"><span class="who" id="name-them">🤖 Bot</span><span id="score-them" class="score">0</span></div>
         </div>
         <button id="btn-help" class="icon-btn" type="button" aria-label="How to play">?</button>
       </div>
 
-      <section class="arena" aria-label="Arena">
-        <div class="fighter">
-          <div class="bubble" id="pick-you">❔</div>
+      <section class="arena" id="arena" aria-label="Arena">
+        <div class="fighter left">
+          <div class="bubble" id="pick-you">✊</div>
           <div class="streak" id="streak-you" aria-label="Your win streak"></div>
         </div>
-        <div class="vs">VS</div>
-        <div class="fighter">
-          <div class="bubble" id="pick-cpu">❔</div>
-          <div class="streak" id="streak-cpu" aria-label="CPU win streak"></div>
+        <div class="vs" id="vs" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><polygon points="50.0,2.0 59.1,16.2 74.0,8.4 74.7,25.3 91.6,26.0 83.8,40.9 98.0,50.0 83.8,59.1 91.6,74.0 74.7,74.7 74.0,91.6 59.1,83.8 50.0,98.0 40.9,83.8 26.0,91.6 25.3,74.7 8.4,74.0 16.2,59.1 2.0,50.0 16.2,40.9 8.4,26.0 25.3,25.3 26.0,8.4 40.9,16.2"/></svg>
+          <span>VS</span>
+        </div>
+        <div class="burst" id="burst" aria-hidden="true">💥</div>
+        <div class="fighter right">
+          <div class="bubble" id="pick-them">✊</div>
+          <div class="streak" id="streak-them" aria-label="Opponent win streak"></div>
         </div>
       </section>
 
-      <p id="result" class="result" aria-live="polite">Pick your throw!</p>
+      <div class="callout">
+        <div id="word" class="word" aria-hidden="true"></div>
+        <p id="result" class="result" aria-live="polite" hidden></p>
+        <div class="shoot-bar" id="shoot-bar"><span></span></div>
+      </div>
 
-      <section class="choices" id="choices" aria-label="Your throws"></section>
+      <section class="choices" id="choices" aria-label="Your objects"></section>
 
       <button id="btn-nuke" class="btn nuke" type="button" disabled>
+        <span class="key" aria-hidden="true">N</span>
         <span class="nuke-name" id="nuke-name">☢️ Nuke</span>
         <small id="nuke-note">Win 3 in a row to unlock</small>
       </button>
 
-      <p id="hint" class="hint">Hover a throw, or tap ?, to see what it beats.</p>
+      <div class="hint-row">
+        <p id="hint" class="hint"></p>
+        <label class="toggle">
+          <input type="checkbox" id="hints-toggle" checked>
+          <span class="track" aria-hidden="true"></span>
+          Hints on hover
+        </label>
+      </div>
     </main>
   </div>
 
-  <!-- How to Play popup -->
+  <!-- How to Play -->
   <div class="backdrop" id="modal-how" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="how-title">
       <button class="modal-x" type="button" data-close aria-label="Close">✕</button>
       <h2 id="how-title">How to Play</h2>
       <ol class="steps">
-        <li><b>Pick a throw.</b> The CPU picks at the same time.</li>
-        <li><b>Every throw beats 3 and loses to 3.</b> Same throw is a tie.</li>
-        <li><b>Win 3 in a row</b> to unlock the <b>☢️ Nuke</b>. It beats everything and always scores. Ties and losses reset your streak.</li>
-        <li><b>Every 3 wins in a row earns another Nuke</b>, and you can save them up. Use one per throw. Winning with a Nuke doesn't count toward your streak. Unused Nukes vanish when the match ends.</li>
-        <li>The CPU plays by the same rules. Nuke vs Nuke is a tie.</li>
-        <li>First to the target score wins the match! <b>First-to-3 games have no Nuke.</b></li>
+        <li><b>Wait for "Rock! Paper! Scissors! Shoot!"</b> Pick your object on <b>Shoot!</b> You get 2 seconds, and you can't pick early.</li>
+        <li><b>Too slow?</b> The other player gets the point. If nobody picks, nobody scores.</li>
+        <li><b>Every object beats 3 others and loses to 3.</b> Same object is a tie.</li>
+        <li><b>Win 3 turns in a row to earn a ☢️ Nuke.</b> It beats everything (Nuke vs Nuke is a tie). Save up as many as you earn and use one per turn. First-to-3 games have no Nuke.</li>
+        <li>Play the <b>🤖 Bot</b> (the computer) or <b>👥 a friend</b> online. First to the target score wins!</li>
       </ol>
 
       <h3>Who beats who</h3>
       <div class="matchups" id="matchups"></div>
 
-      <p class="tip">Tip: keys <kbd>1</kbd>–<kbd>7</kbd> pick a throw, <kbd>N</kbd> fires the Nuke.</p>
+      <p class="tip">Keyboard: <kbd>1</kbd>–<kbd>7</kbd> pick an object, <kbd>N</kbd> fires a Nuke.</p>
       <button class="btn btn-mint" type="button" data-close>Got it!</button>
     </div>
   </div>
 
-  <!-- Match over popup -->
+  <!-- Play a Friend: create a link, then wait -->
+  <div class="backdrop" id="modal-friend" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="friend-title">
+      <button class="modal-x" type="button" id="friend-x" aria-label="Close">✕</button>
+      <h2 id="friend-title">👥 Play a Friend</h2>
+      <div id="friend-create">
+        <p class="modal-sub">First to <b class="friend-target">5</b>. You'll get a link to send your friend.</p>
+        <input class="input" id="friend-name" maxlength="16" placeholder="Your name" autocomplete="nickname">
+        <button class="btn btn-grape btn-wide" type="button" id="btn-create">Create game link</button>
+      </div>
+      <div id="friend-wait" hidden>
+        <p class="modal-sub">Send this link to your friend:</p>
+        <div class="link-box">
+          <input class="input" id="friend-link" readonly>
+          <button class="btn btn-sky" type="button" id="btn-copy">Copy</button>
+        </div>
+        <p class="waiting"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Waiting for your friend to join…</p>
+        <button class="btn btn-wide" type="button" id="btn-cancel-friend">Cancel</button>
+      </div>
+      <p class="form-error" id="friend-error" role="alert"></p>
+    </div>
+  </div>
+
+  <!-- Joining from a friend's link -->
+  <div class="backdrop" id="modal-join" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="join-title">
+      <h2 id="join-title">👥 Join game</h2>
+      <p class="modal-sub" id="join-sub">Checking the link…</p>
+      <div id="join-form" hidden>
+        <input class="input" id="join-name" maxlength="16" placeholder="Your name" autocomplete="nickname">
+        <button class="btn btn-grape btn-wide" type="button" id="btn-join">Join</button>
+      </div>
+      <p class="form-error" id="join-error" role="alert"></p>
+      <button class="btn btn-wide" type="button" id="btn-join-home">Back to start</button>
+    </div>
+  </div>
+
+  <!-- Match over / notices -->
   <div class="backdrop" id="modal-end" hidden>
     <div class="modal end" role="dialog" aria-modal="true" aria-labelledby="end-title">
       <div class="end-emoji" id="end-emoji">🏆</div>
@@ -105,6 +167,7 @@
         <button class="btn btn-coral" type="button" id="btn-again">Play again</button>
         <button class="btn" type="button" id="btn-end-home">Home</button>
       </div>
+      <p class="modal-sub" id="end-note"></p>
     </div>
   </div>
 
@@ -112,6 +175,7 @@
   <div class="flash" id="flash" aria-hidden="true"></div>
 
   <script src="rules.js"></script>
+  <script src="match.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -1,74 +1,105 @@
 (() => {
-  const { THROWS, ORDER, NUKE, beatenBy, outcome } = window.UltraRPS;
-
-  const STREAK_FOR_NUKE = 3;
-  const CPU_NUKE_CHANCE = 0.45;
+  const R = window.UltraRPS;
+  const M = window.UltraMatch;
+  const { THROWS, ORDER, NUKE, beatenBy } = R;
+  const { WORD_MS, SHOOT_MS, RESULT_MS } = M.TIMING;
 
   const $ = (sel) => document.querySelector(sel);
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const info = (id) => (id === 'nuke' ? NUKE : THROWS[id]);
   const label = (id) => `${info(id).emoji} ${info(id).name}`;
   const emojis = (ids) => ids.map((id) => THROWS[id].emoji).join(' ');
   const names = (ids) => ids.map((id) => THROWS[id].name).join(', ');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-  const newPlayer = () => ({ score: 0, streak: 0, nukes: 0 }); // nukes: saved-up count, reset each match
-  const state = { target: 5, busy: false, over: false, you: newPlayer(), cpu: newPlayer() };
-  const nukeOn = () => state.target > STREAK_FOR_NUKE; // first-to-3 would end before a nuke could matter
+  /* ---------- Saved settings ---------- */
+  const store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem('urps-' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+    },
+    set(key, value) { try { localStorage.setItem('urps-' + key, JSON.stringify(value)); } catch { /* private mode */ } },
+  };
+  const LEVELS = {
+    easy:   { miss: 0.12, counter: 0,    delay: [700, 1750], nuke: 0.25 },
+    medium: { miss: 0.03, counter: 0.35, delay: [400, 1300], nuke: 0.45 },
+    hard:   { miss: 0,    counter: 0.65, delay: [250, 900],  nuke: 0.6 },
+  };
+  const settings = {
+    target: M.clampTarget(store.get('target', 5)),
+    level: LEVELS[store.get('level')] ? store.get('level') : 'medium',
+    hints: store.get('hints', true) !== false,
+    name: String(store.get('name', '') || ''),
+  };
 
   const el = {
+    app: $('#app'),
     start: $('#screen-start'),
     game: $('#screen-game'),
+    arena: $('#arena'),
     choices: $('#choices'),
     nuke: $('#btn-nuke'),
-    nukeNote: $('#nuke-note'),
     nukeName: $('#nuke-name'),
+    nukeNote: $('#nuke-note'),
+    word: $('#word'),
     result: $('#result'),
+    bar: $('#shoot-bar'),
     hint: $('#hint'),
+    vs: $('#vs'),
     pickYou: $('#pick-you'),
-    pickCpu: $('#pick-cpu'),
+    pickThem: $('#pick-them'),
     scoreYou: $('#score-you'),
-    scoreCpu: $('#score-cpu'),
+    scoreThem: $('#score-them'),
+    nameYou: $('#name-you'),
+    nameThem: $('#name-them'),
     streakYou: $('#streak-you'),
-    streakCpu: $('#streak-cpu'),
+    streakThem: $('#streak-them'),
     toast: $('#toast'),
     flash: $('#flash'),
-    app: $('#app'),
   };
-  const defaultHint = el.hint.textContent;
 
-  /* ---------- Build the throw buttons ---------- */
+  /* ---------- Object buttons ---------- */
   ORDER.forEach((id, i) => {
     const t = THROWS[id];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'choice';
     b.dataset.id = id;
+    b.disabled = true;
     b.style.setProperty('--tint', t.tint);
-    b.title = `Key ${i + 1}`;
-    b.setAttribute('aria-label', `${t.name}. Beats ${names(t.beats)}. Loses to ${names(beatenBy(id))}.`);
-    b.innerHTML = `<span class="e" aria-hidden="true">${t.emoji}</span><span class="n">${t.name}</span>`;
-    b.addEventListener('click', () => play(id));
+    b.setAttribute('aria-label', `${t.name} (key ${i + 1}). Beats ${names(t.beats)}. Loses to ${names(beatenBy(id))}.`);
+    b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span><span class="e" aria-hidden="true">${t.emoji}</span><span class="n">${t.name}</span>`;
+    b.addEventListener('click', () => choose(id));
     b.addEventListener('mouseenter', () => showHint(id));
     b.addEventListener('focus', () => showHint(id));
     b.addEventListener('mouseleave', clearHint);
     b.addEventListener('blur', clearHint);
     el.choices.append(b);
   });
-  el.nuke.addEventListener('click', () => play('nuke'));
+  el.nuke.addEventListener('click', () => choose('nuke'));
   el.nuke.addEventListener('mouseenter', () => showHint('nuke'));
   el.nuke.addEventListener('mouseleave', clearHint);
 
+  /* ---------- Hints ---------- */
+  const hintsToggle = $('#hints-toggle');
+  hintsToggle.checked = settings.hints;
+  hintsToggle.addEventListener('change', () => {
+    settings.hints = hintsToggle.checked;
+    store.set('hints', settings.hints);
+    clearHint();
+  });
+  const touch = matchMedia('(hover: none)').matches;
+  const defaultHint = () => (!settings.hints ? '' : touch ? 'Tap ? to see who beats who.' : 'Hover an object to see what it beats.');
   function showHint(id) {
-    if (id === 'nuke') {
-      el.hint.textContent = '☢️ Nuke beats everything. Every 3 wins in a row earns another.';
-      return;
-    }
-    const t = THROWS[id];
-    el.hint.textContent = `${t.emoji} beats ${emojis(t.beats)}  ·  loses to ${emojis(beatenBy(id))}`;
+    if (!settings.hints) return;
+    if (id === 'nuke') { el.hint.textContent = '☢️ Nuke beats everything. Every 3 wins in a row earns another.'; return; }
+    el.hint.textContent = `${THROWS[id].emoji} beats ${emojis(THROWS[id].beats)}  ·  loses to ${emojis(beatenBy(id))}`;
   }
-  function clearHint() { el.hint.textContent = defaultHint; }
+  function clearHint() { el.hint.textContent = defaultHint(); }
+  clearHint();
 
-  /* ---------- Build the "Who beats who" list ---------- */
+  /* ---------- "Who beats who" list ---------- */
   const mu = $('#matchups');
   ORDER.forEach((id) => {
     const t = THROWS[id];
@@ -83,82 +114,226 @@
   });
   const special = document.createElement('div');
   special.className = 'mu special';
-  special.innerHTML = `
-    <span class="self">☢️ Nuke Bomb</span>
-    <span class="col"><span class="tag">Beats</span>Everything! Earn one for every 3 wins in a row and save them up.</span>`;
+  special.innerHTML = '<span class="self">☢️ Nuke Bomb</span><span class="col"><span class="tag">Beats</span>Everything! Earn one for every 3 wins in a row.</span>';
   mu.append(special);
 
-  /* ---------- Screens ---------- */
+  /* ---------- Start screen settings ---------- */
+  const slider = $('#target');
+  function showTarget() {
+    slider.value = settings.target;
+    $('#target-value').textContent = settings.target;
+    $('#target-note').hidden = M.nukeOn(settings.target);
+    const pct = ((settings.target - M.MIN_TARGET) / (M.MAX_TARGET - M.MIN_TARGET)) * 100;
+    slider.style.setProperty('--fill', `${pct}%`);
+    document.querySelectorAll('.friend-target').forEach((n) => { n.textContent = settings.target; });
+  }
+  slider.addEventListener('input', () => {
+    settings.target = M.clampTarget(slider.value);
+    store.set('target', settings.target);
+    showTarget();
+  });
+  showTarget();
+
+  function showLevel() {
+    document.querySelectorAll('[data-level]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.level === settings.level)));
+  }
+  document.querySelectorAll('[data-level]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      settings.level = chip.dataset.level;
+      store.set('level', settings.level);
+      showLevel();
+    });
+  });
+  showLevel();
+
   function showScreen(name) {
     el.start.hidden = name !== 'start';
     el.game.hidden = name !== 'game';
     el.app.classList.toggle('in-game', name === 'game');
   }
 
-  document.querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-      state.target = Number(chip.dataset.target);
-      $('#target-note').hidden = nukeOn();
-    });
-  });
+  /* ---------- What the board shows ---------- */
+  const blank = () => ({ score: 0, streak: 0, nukes: 0 });
+  const view = { mode: 'bot', target: 5, me: blank(), them: blank(), themName: 'Bot' };
+  const themShort = () => (view.mode === 'online' ? view.themName : 'the Bot');
 
-  function startMatch() {
-    state.you = newPlayer();
-    state.cpu = newPlayer();
-    state.busy = false;
-    state.over = false;
-    $('#target-label').textContent = state.target;
-    resetBubble(el.pickYou, '❔');
-    resetBubble(el.pickCpu, '❔');
-    setResult('Pick your throw!');
-    render();
-    showScreen('game');
-  }
+  function renderBoard() {
+    const on = M.nukeOn(view.target);
+    $('#target-label').textContent = view.target;
+    el.scoreYou.textContent = view.me.score;
+    el.scoreThem.textContent = view.them.score;
+    el.nameYou.textContent = 'You';
+    el.nameThem.textContent = view.mode === 'online' ? `👤 ${view.themName}` : '🤖 Bot';
+    el.nameThem.title = el.nameThem.textContent;
+    renderStreak(el.streakYou, view.me, on);
+    renderStreak(el.streakThem, view.them, on);
 
-  /* ---------- Rendering ---------- */
-  function render() {
-    el.scoreYou.textContent = state.you.score;
-    el.scoreCpu.textContent = state.cpu.score;
-    renderStreak(el.streakYou, state.you);
-    renderStreak(el.streakCpu, state.cpu);
-
-    const n = state.you.nukes;
-    const left = STREAK_FOR_NUKE - state.you.streak;
+    el.nuke.hidden = !on;
+    const n = view.me.nukes;
+    const left = M.STREAK_FOR_NUKE - view.me.streak;
     el.nuke.classList.toggle('ready', n > 0);
-    el.nuke.classList.toggle('off', !nukeOn());
-    el.nuke.disabled = n === 0 || state.busy || state.over;
     el.nukeName.textContent = n > 1 ? `☢️ Nuke ×${n}` : '☢️ Nuke';
-    if (!nukeOn()) el.nukeNote.textContent = 'Off in first-to-3 games';
-    else if (n > 0) el.nukeNote.textContent = `Ready! Next one in ${left} more win${left === 1 ? '' : 's'} in a row`;
-    else el.nukeNote.textContent = `Win ${left} more in a row to unlock`;
-
-    el.choices.querySelectorAll('.choice').forEach((b) => { b.disabled = state.busy || state.over; });
+    el.nukeNote.textContent = n > 0
+      ? `Ready! ${left} more win${left === 1 ? '' : 's'} in a row for another`
+      : `Win ${left} more in a row to unlock`;
+    updateControls();
   }
 
-  function renderStreak(node, p) {
-    const filled = p.streak;
+  function renderStreak(node, p, on) {
+    node.hidden = !on;
     let html = '';
-    for (let i = 0; i < STREAK_FOR_NUKE; i++) html += `<span class="dot${i < filled ? ' on' : ''}"></span>`;
+    for (let i = 0; i < M.STREAK_FOR_NUKE; i++) html += `<span class="dot${i < p.streak ? ' on' : ''}"></span>`;
     html += `<span class="nuke-icon">☢️</span>${p.nukes > 1 ? `<span class="nuke-count">×${p.nukes}</span>` : ''}`;
     node.innerHTML = html;
-    node.className = `streak ${p.nukes > 0 ? 'ready' : ''} ${nukeOn() ? '' : 'off'}`;
+    node.classList.toggle('ready', p.nukes > 0);
   }
 
-  function resetBubble(node, text) {
-    node.className = 'bubble';
-    node.textContent = text;
+  /* ---------- One turn: Rock! Paper! Scissors! Shoot! ---------- */
+  const turn = { open: false, myPick: null, timers: [] };
+  const at = (time, fn) => turn.timers.push(setTimeout(fn, Math.max(0, time - Date.now())));
+  function clearTurnTimers() { turn.timers.forEach(clearTimeout); turn.timers = []; }
+
+  function updateControls() {
+    const live = turn.open && !turn.myPick;
+    el.choices.classList.toggle('live', live);
+    el.choices.querySelectorAll('.choice').forEach((b) => { b.disabled = !live; });
+    el.nuke.disabled = !live || view.me.nukes === 0;
   }
 
+  function resetArena() {
+    el.arena.classList.remove('clash');
+    for (const b of [el.pickYou, el.pickThem]) { b.className = 'bubble'; b.textContent = '✊'; }
+  }
+  function showWord(text, dur, shoot) {
+    el.word.textContent = text;
+    el.word.className = `word${shoot ? ' shoot' : ''}`;
+    el.word.style.setProperty('--dur', `${dur}ms`);
+    void el.word.offsetWidth;
+    el.word.classList.add('go');
+  }
+  function hideWord() { el.word.className = 'word'; }
+  function startBar(ms) {
+    el.bar.style.setProperty('--dur', `${Math.max(0, ms)}ms`);
+    el.bar.classList.remove('on');
+    void el.bar.offsetWidth;
+    el.bar.classList.add('on');
+  }
+  function stopBar() { el.bar.classList.remove('on'); }
   function setResult(text, kind = '') {
+    el.result.hidden = !text;
     el.result.textContent = text;
     el.result.className = `result ${kind}`;
   }
+  function pumpFists() {
+    restart(el.pickYou, 'pump');
+    restart(el.pickThem, 'pump');
+    restart(el.vs, 'pulse');
+  }
 
-  function bump(node) {
-    node.classList.remove('bump');
-    void node.offsetWidth; // restart animation
-    node.classList.add('bump');
+  /** t: { startAt, shootAt, closeAt } in this browser's clock. */
+  function beginTurn(t) {
+    clearTurnTimers();
+    turn.open = false;
+    turn.myPick = null;
+    resetArena();
+    setResult('');
+    stopBar();
+    updateControls();
+    ['Rock!', 'Paper!', 'Scissors!'].forEach((w, i) => at(t.startAt + i * WORD_MS, () => { showWord(w, WORD_MS); pumpFists(); }));
+    at(t.shootAt, () => {
+      showWord('Shoot!', Math.max(300, t.closeAt - Date.now()), true);
+      pumpFists();
+      turn.open = Date.now() < t.closeAt;
+      startBar(t.closeAt - Date.now());
+      updateControls();
+    });
+    at(t.closeAt, () => {
+      turn.open = false;
+      stopBar();
+      updateControls();
+      if (!turn.myPick) el.pickYou.textContent = '💤';
+    });
+  }
+
+  function cancelTurn(message) {
+    clearTurnTimers();
+    turn.open = false;
+    stopBar();
+    hideWord();
+    resetArena();
+    setResult(message);
+    updateControls();
+  }
+
+  function choose(id) {
+    if (!turn.open || turn.myPick || !ctl) return;
+    if (!ctl.pick(id)) return;
+    turn.myPick = id;
+    el.pickYou.textContent = info(id).emoji;
+    el.pickYou.classList.add('locked');
+    updateControls();
+  }
+  function themPicked() { el.pickThem.classList.add('ready'); }
+
+  /** A result seen from this player's side. */
+  function persp(r, seat) {
+    return {
+      mine: r.picks[seat],
+      theirs: r.picks[1 - seat],
+      out: seat === 0 ? r.outcome : -r.outcome,
+      reason: r.reason,
+      unlockedMe: r.unlocked[seat],
+      unlockedThem: r.unlocked[1 - seat],
+    };
+  }
+
+  function message(r) {
+    const them = themShort();
+    const Them = cap(them);
+    switch (r.reason) {
+      case 'none': return "💤 Nobody picked in time. No point.";
+      case 'timeout': return r.out === 1 ? `💤 ${Them} didn't pick in time. Your point!` : `⏰ Too slow! Point to ${them}.`;
+      case 'same': return `Both picked ${label(r.mine)}. It's a tie!`;
+      case 'double-nuke': return '☢️☢️ Double Nuke! Total wipeout. Tie.';
+      case 'nuke': return r.out === 1
+        ? `☢️ Your Nuke obliterates ${label(r.theirs)}! You score! 🎉`
+        : `☢️ ${Them}'s Nuke obliterates your ${label(r.mine)}. ${Them} scores.`;
+      default: {
+        const [w, l] = r.out === 1 ? [r.mine, r.theirs] : [r.theirs, r.mine];
+        return `${label(w)} ${THROWS[w].verb} ${label(l)}! ${r.out === 1 ? 'You score! 🎉' : `${Them} scores.`}`;
+      }
+    }
+  }
+
+  function showResult(r, me, them) {
+    clearTurnTimers();
+    turn.open = false;
+    stopBar();
+    hideWord();
+    updateControls();
+    el.pickYou.className = 'bubble';
+    el.pickThem.className = 'bubble';
+    el.pickYou.textContent = r.mine ? info(r.mine).emoji : '💤';
+    el.pickThem.textContent = r.theirs ? info(r.theirs).emoji : '💤';
+    if (r.mine === 'nuke' || r.theirs === 'nuke') nukeFx();
+    restart(el.arena, 'clash');
+
+    turn.timers.push(setTimeout(() => {
+      if (r.out === 0) {
+        el.pickYou.classList.add('tie');
+        el.pickThem.classList.add('tie');
+      } else {
+        (r.out === 1 ? el.pickYou : el.pickThem).classList.add('win');
+        (r.out === 1 ? el.pickThem : el.pickYou).classList.add('lose');
+        restart(r.out === 1 ? el.scoreYou : el.scoreThem, 'bump');
+      }
+      setResult(message(r), r.out === 1 ? 'win' : r.out === -1 ? 'lose' : '');
+      view.me = me;
+      view.them = them;
+      renderBoard();
+      if (r.unlockedMe) toast(me.nukes > 1 ? `☢️ ANOTHER NUKE! You have ${me.nukes} ☢️` : '☢️ NUKE UNLOCKED! ☢️');
+      else if (r.unlockedThem) toast(them.nukes > 1 ? `⚠️ ${cap(themShort())} now has ${them.nukes} Nukes!` : `⚠️ ${cap(themShort())} earned a Nuke!`);
+    }, 260));
   }
 
   let toastTimer;
@@ -166,162 +341,504 @@
     clearTimeout(toastTimer);
     el.toast.hidden = false;
     el.toast.textContent = text;
-    el.toast.style.animation = 'none';
-    void el.toast.offsetWidth;
-    el.toast.style.animation = '';
-    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2200);
+    restart(el.toast, 'show');
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2400);
   }
 
   function nukeFx() {
-    for (const node of [el.flash, el.app]) {
-      const cls = node === el.flash ? 'go' : 'quake';
-      node.classList.remove(cls);
-      void node.offsetWidth;
-      node.classList.add(cls);
-    }
-  }
-
-  /* ---------- Game logic ---------- */
-  function cpuChoose() {
-    const { cpu, you, target } = state;
-    if (cpu.nukes > 0) {
-      const pressure = cpu.score === target - 1 || you.score === target - 1;
-      if (pressure || Math.random() < CPU_NUKE_CHANCE) return 'nuke';
-    }
-    return ORDER[Math.floor(Math.random() * ORDER.length)];
-  }
-
-  /** Scores a won throw and returns true if this win unlocked a nuke. */
-  function scoreWin(winner, loser, pick) {
-    winner.score += 1;
-    loser.streak = 0;
-    if (pick === 'nuke') {
-      winner.streak = 0;
-      return false;
-    }
-    if (!nukeOn()) return false;
-    winner.streak += 1;
-    if (winner.streak >= STREAK_FOR_NUKE) {
-      winner.nukes += 1;
-      winner.streak = 0;
-      return true;
-    }
-    return false;
-  }
-
-  async function play(youPick) {
-    if (state.busy || state.over) return;
-    if (youPick === 'nuke' && state.you.nukes === 0) return;
-
-    state.busy = true;
-    render();
-    clearHint();
-    const cpuPick = cpuChoose();
-
-    // Little "Rock… Paper… Ultra!" countdown
-    resetBubble(el.pickYou, '✊');
-    resetBubble(el.pickCpu, '✊');
-    el.pickYou.classList.add('shake');
-    el.pickCpu.classList.add('shake');
-    for (const word of ['Rock…', 'Paper…', 'ULTRA!']) {
-      setResult(word);
-      await wait(280);
-    }
-
-    resetBubble(el.pickYou, info(youPick).emoji);
-    resetBubble(el.pickCpu, info(cpuPick).emoji);
-
-    // Using a nuke spends it: a new one needs 3 fresh wins in a row.
-    if (youPick === 'nuke') { state.you.nukes -= 1; state.you.streak = 0; }
-    if (cpuPick === 'nuke') { state.cpu.nukes -= 1; state.cpu.streak = 0; }
-    if (youPick === 'nuke' || cpuPick === 'nuke') nukeFx();
-
-    const r = outcome(youPick, cpuPick);
-    let unlocked = null;
-
-    if (r === 0) {
-      state.you.streak = 0;
-      state.cpu.streak = 0;
-      el.pickYou.classList.add('tie', 'pop');
-      el.pickCpu.classList.add('tie', 'pop');
-      setResult(youPick === 'nuke'
-        ? '☢️☢️ Double Nuke! Total wipeout. It\'s a tie.'
-        : `Both threw ${label(youPick)}. It's a tie!`);
-    } else if (r === 1) {
-      if (scoreWin(state.you, state.cpu, youPick)) unlocked = 'you';
-      el.pickYou.classList.add('win');
-      el.pickCpu.classList.add('lose');
-      bump(el.scoreYou);
-      setResult(`${winLine(youPick, cpuPick)} You score! 🎉`, 'win');
-    } else {
-      if (scoreWin(state.cpu, state.you, cpuPick)) unlocked = 'cpu';
-      el.pickCpu.classList.add('win');
-      el.pickYou.classList.add('lose');
-      bump(el.scoreCpu);
-      setResult(`${winLine(cpuPick, youPick)} CPU scores.`, 'lose');
-    }
-
-    if (state.you.score >= state.target || state.cpu.score >= state.target) state.over = true;
-    state.busy = false;
-    render();
-
-    if (unlocked === 'you') toast(state.you.nukes > 1 ? `☢️ ANOTHER NUKE! You have ${state.you.nukes} ☢️` : '☢️ NUKE UNLOCKED! ☢️');
-    if (unlocked === 'cpu') toast(state.cpu.nukes > 1 ? `⚠️ The CPU now has ${state.cpu.nukes} Nukes!` : '⚠️ The CPU unlocked a Nuke!');
-
-    if (state.over) {
-      await wait(1100);
-      showEnd();
-    }
-  }
-
-  function winLine(winPick, losePick) {
-    if (winPick === 'nuke') return `☢️ NUKE! It obliterates ${label(losePick)}!`;
-    return `${label(winPick)} ${THROWS[winPick].verb} ${label(losePick)}!`;
+    restart(el.flash, 'go');
+    restart(el.app, 'quake');
   }
 
   /* ---------- Popups ---------- */
-  let lastFocus = null;
+  const isOpen = (id) => !$(id).hidden;
   function openModal(id) {
-    lastFocus = document.activeElement;
     const m = $(id);
     m.hidden = false;
-    const first = m.querySelector('.btn, .modal-x');
-    if (first) first.focus();
+    const first = m.querySelector('input:not([readonly]):not([hidden]), .btn:not([hidden])');
+    if (first && !first.closest('[hidden]')) first.focus();
   }
-  function closeModal(m) {
-    m.hidden = true;
-    if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+  function closeModal(id) { $(id).hidden = true; }
+
+  function openHow() {
+    if (ctl && ctl.mode === 'bot' && !el.game.hidden) ctl.pause();
+    openModal('#modal-how');
   }
-  document.querySelectorAll('.backdrop').forEach((m) => {
-    m.addEventListener('click', (e) => {
-      if (e.target === m && m.id !== 'modal-end') closeModal(m);
-      if (e.target.closest('[data-close]')) closeModal(m);
-    });
+  function closeHow() {
+    closeModal('#modal-how');
+    if (ctl && ctl.mode === 'bot' && !el.game.hidden && !document.hidden) ctl.resume();
+  }
+  $('#modal-how').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-how' || e.target.closest('[data-close]')) closeHow();
   });
 
-  function showEnd() {
-    const youWon = state.you.score > state.cpu.score;
-    $('#end-emoji').textContent = youWon ? '🏆' : '💥';
-    $('#end-title').textContent = youWon ? 'You win the match!' : 'The CPU wins this one!';
-    $('#end-score').textContent = `${state.you.score} – ${state.cpu.score}`;
+  function showEnd({ won, title, score, again }) {
+    $('#end-emoji').textContent = won ? '🏆' : '💥';
+    $('#end-title').textContent = title;
+    $('#end-score').textContent = score;
+    $('#end-note').textContent = '';
+    const btn = $('#btn-again');
+    btn.hidden = !again;
+    btn.disabled = false;
+    btn.textContent = again || '';
+    openModal('#modal-end');
+  }
+  function showNotice(title) {
+    $('#end-emoji').textContent = '👋';
+    $('#end-title').textContent = title;
+    $('#end-score').textContent = '';
+    $('#end-note').textContent = '';
+    $('#btn-again').hidden = true;
     openModal('#modal-end');
   }
 
-  $('#btn-how').addEventListener('click', () => openModal('#modal-how'));
-  $('#btn-help').addEventListener('click', () => openModal('#modal-how'));
-  $('#btn-play').addEventListener('click', startMatch);
-  $('#btn-home').addEventListener('click', () => showScreen('start'));
-  $('#btn-again').addEventListener('click', () => { $('#modal-end').hidden = true; startMatch(); });
-  $('#btn-end-home').addEventListener('click', () => { $('#modal-end').hidden = true; showScreen('start'); });
+  /* ---------- Playing the Bot ---------- */
+  let ctl = null; // the current game: bot or online
+
+  /** Guess the player's next object from what they've picked before (and after their last pick). */
+  function predict(history) {
+    const last = history[history.length - 1];
+    const score = Object.fromEntries(ORDER.map((id) => [id, 0]));
+    history.forEach((id, i) => {
+      score[id] += 1;
+      if (i > 0 && history[i - 1] === last) score[id] += 2;
+    });
+    const best = Math.max(...Object.values(score));
+    return pickOne(ORDER.filter((id) => score[id] === best));
+  }
+
+  function decideBot(level, match, history) {
+    const L = LEVELS[level] || LEVELS.medium;
+    const bot = match.players[1];
+    const you = match.players[0];
+    const delay = rand(L.delay[0], L.delay[1]);
+    if (Math.random() < L.miss) return { pick: null, delay };
+    if (M.canPick(match, 1, 'nuke')) {
+      const pressure = bot.score === match.target - 1 || you.score === match.target - 1;
+      const blockStreak = level === 'hard' && you.streak === M.STREAK_FOR_NUKE - 1;
+      const fire = level === 'easy' ? Math.random() < L.nuke : pressure || blockStreak || Math.random() < L.nuke;
+      if (fire) return { pick: 'nuke', delay };
+    }
+    if (history.length >= 2 && Math.random() < L.counter) return { pick: pickOne(beatenBy(predict(history))), delay };
+    return { pick: pickOne(ORDER), delay };
+  }
+
+  function BotController(target, level) {
+    const match = M.newMatch(target);
+    const history = [];
+    let current = null;
+    let n = 0;
+    let timers = [];
+    let paused = false;
+    let stopped = false;
+    const later = (ms, fn) => timers.push(setTimeout(fn, Math.max(0, ms)));
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+
+    function schedule(delay) {
+      clear();
+      if (paused || stopped || match.over) return;
+      const startAt = Date.now() + delay;
+      const shootAt = startAt + 3 * WORD_MS;
+      const closeAt = shootAt + SHOOT_MS;
+      current = { n: ++n, startAt, shootAt, closeAt, picks: [undefined, undefined] };
+      beginTurn(current);
+      const bot = decideBot(level, match, history);
+      if (bot.pick) later(shootAt - Date.now() + bot.delay, () => setPick(1, bot.pick));
+      later(closeAt - Date.now() + 30, resolve);
+    }
+    function setPick(i, pick) {
+      const t = current;
+      const now = Date.now();
+      if (!t || t.picks[i] !== undefined || now < t.shootAt || now > t.closeAt) return false;
+      if (!M.canPick(match, i, pick)) return false;
+      t.picks[i] = pick;
+      if (i === 1) themPicked();
+      if (t.picks.every((p) => p !== undefined)) later(0, resolve);
+      return true;
+    }
+    function resolve() {
+      if (!current) return;
+      clear();
+      const t = current;
+      current = null;
+      const res = M.playTurn(match, t.picks.map((p) => (p === undefined ? null : p)));
+      if (res.picks[0] && res.picks[0] !== 'nuke') history.push(res.picks[0]);
+      showResult(persp(res, 0), { ...match.players[0] }, { ...match.players[1] });
+      if (match.over) {
+        later(1400, () => {
+          const won = match.winner === 0;
+          showEnd({
+            won,
+            title: won ? 'You beat the Bot!' : 'The Bot wins this one!',
+            score: `You ${match.players[0].score} – ${match.players[1].score} Bot`,
+            again: 'Play again',
+          });
+        });
+      } else {
+        later(RESULT_MS, () => schedule(0));
+      }
+    }
+
+    return {
+      mode: 'bot',
+      start() { schedule(700); },
+      pick: (p) => setPick(0, p),
+      pause() {
+        if (stopped || match.over || paused) return;
+        paused = true;
+        clear();
+        if (current) { current = null; cancelTurn('⏸️ Paused'); }
+      },
+      resume() {
+        if (!paused || stopped) return;
+        paused = false;
+        setResult('');
+        schedule(500);
+      },
+      stop() { stopped = true; clear(); current = null; },
+    };
+  }
+
+  function startBot() {
+    closeModal('#modal-end');
+    stopGame();
+    view.mode = 'bot';
+    view.target = settings.target;
+    view.me = blank();
+    view.them = blank();
+    ctl = BotController(settings.target, settings.level);
+    enterGame();
+    ctl.start();
+  }
+
+  function enterGame() {
+    showScreen('game');
+    cancelTurn('');
+    renderBoard();
+    clearHint();
+  }
+
+  function stopGame() {
+    if (ctl && ctl.stop) ctl.stop();
+    ctl = null;
+    cancelTurn('');
+  }
+
+  /* ---------- Playing a friend online ---------- */
+  let socket = null;
+  let socketReady = null;
+  let lastState = null;
+  const SESSION = 'urps-session';
+  const getSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSION)); } catch { return null; } };
+  const saveSession = (s) => { try { sessionStorage.setItem(SESSION, JSON.stringify(s)); } catch { /* ignore */ } };
+  const clearSession = () => { try { sessionStorage.removeItem(SESSION); } catch { /* ignore */ } };
+
+  function getSocket() {
+    if (socketReady) return socketReady;
+    socketReady = new Promise((resolve, reject) => {
+      if (location.protocol === 'file:') {
+        reject(new Error('Playing a friend needs the game server. Run "npm start" and open http://localhost:3000.'));
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = '/socket.io/socket.io.js';
+      s.onload = () => {
+        socket = window.io();
+        socket.on('connect_error', (e) => {
+          if (e && e.message === 'password required') {
+            location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
+          }
+        });
+        socket.on('connect', () => {
+          const sess = getSession();
+          if (sess && ctl && ctl.mode === 'online') {
+            socket.emit('resume', sess, (res) => { if (!res || !res.ok) roomClosed('That game has ended.'); });
+          }
+        });
+        socket.on('disconnect', () => { if (ctl && ctl.mode === 'online') toast('Connection lost. Reconnecting…'); });
+        socket.on('state', (v) => {
+          lastState = v;
+          if (ctl && ctl.mode === 'online' && ctl.code === v.code) ctl.onState(v);
+        });
+        socket.on('closed', (m) => roomClosed((m && m.reason) || 'The game ended.'));
+        resolve(socket);
+      };
+      s.onerror = () => {
+        socketReady = null;
+        reject(new Error("Couldn't reach the game server. Check your connection and try again."));
+      };
+      document.head.append(s);
+    });
+    return socketReady;
+  }
+
+  function ask(event, data) {
+    return new Promise((resolve) => {
+      socket.timeout(8000).emit(event, data, (err, res) => {
+        resolve(err ? { ok: false, error: "The server didn't answer. Try again." } : res || { ok: false });
+      });
+    });
+  }
+
+  function OnlineController(code) {
+    let lastTurn = 0;
+    let lastResult = 0;
+    let shownOver = false;
+    let v = null;
+
+    const c = {
+      mode: 'online',
+      code,
+      onState(state) {
+        v = state;
+        const seat = v.you;
+        const other = 1 - seat;
+        const offset = v.serverNow - Date.now(); // server clock minus this browser's clock
+        view.mode = 'online';
+        view.target = v.target;
+        view.themName = v.names[other] || 'Friend';
+
+        if (v.phase === 'waiting') { showWaiting(code); return; }
+        closeModal('#modal-friend');
+        closeModal('#modal-join');
+        if (el.game.hidden) { view.me = { ...v.players[seat] }; view.them = { ...v.players[other] }; enterGame(); }
+
+        let animating = false;
+        if (v.last && v.last.n !== lastResult) {
+          lastResult = v.last.n;
+          animating = true;
+          showResult(persp(v.last, seat), { ...v.players[seat] }, { ...v.players[other] });
+        }
+        if (v.phase === 'turn' && v.turn.n !== lastTurn) {
+          lastTurn = v.turn.n;
+          if (shownOver) { shownOver = false; closeModal('#modal-end'); }
+          view.me = { ...v.players[seat] };
+          view.them = { ...v.players[other] };
+          renderBoard();
+          beginTurn({ startAt: v.turn.startAt - offset, shootAt: v.turn.shootAt - offset, closeAt: v.turn.closeAt - offset });
+          animating = true;
+        }
+        if (v.phase === 'turn' && v.turn.picked[other]) themPicked();
+        if (v.phase === 'paused') {
+          cancelTurn(v.connected[other] ? '⏳ Reconnecting…' : `⏳ Waiting for ${view.themName} to come back…`);
+        }
+        if (v.phase === 'over') {
+          if (!shownOver) {
+            shownOver = true;
+            const won = v.winner === seat;
+            setTimeout(() => {
+              if (!ctl || ctl !== c) return;
+              showEnd({
+                won,
+                title: won ? 'You win the match!' : `${view.themName} wins this one!`,
+                score: `You ${v.players[seat].score} – ${v.players[other].score} ${view.themName}`,
+                again: 'Rematch',
+              });
+              c.showRematch();
+            }, 1400);
+          } else {
+            c.showRematch();
+          }
+        }
+        if (!animating && v.players) {
+          view.me = { ...v.players[seat] };
+          view.them = { ...v.players[other] };
+          renderBoard();
+        }
+      },
+      showRematch() {
+        if (!v || isOpen('#modal-end') === false) return;
+        const note = $('#end-note');
+        const btn = $('#btn-again');
+        if (v.rematch[v.you]) { btn.disabled = true; note.textContent = `Waiting for ${view.themName}…`; }
+        else if (v.rematch[1 - v.you]) note.textContent = `${view.themName} wants a rematch!`;
+      },
+      pick(id) {
+        if (!v || v.phase !== 'turn') return false;
+        if (!M.canPick({ target: v.target, players: v.players }, v.you, id)) return false;
+        socket.emit('pick', { n: v.turn.n, pick: id });
+        return true;
+      },
+      rematch() { socket.emit('rematch'); },
+      stop() {
+        if (socket) socket.emit('leave');
+        clearSession();
+      },
+    };
+    if (lastState && lastState.code === code) setTimeout(() => { if (ctl === c) c.onState(lastState); }, 0);
+    return c;
+  }
+
+  function startOnline(res) {
+    saveSession({ code: res.code, token: res.token });
+    if (ctl && ctl.mode === 'bot') ctl.stop();
+    cancelTurn('');
+    ctl = OnlineController(res.code);
+  }
+
+  function roomClosed(reason) {
+    if (!ctl || ctl.mode !== 'online') return;
+    ctl = null;
+    clearSession();
+    cancelTurn('');
+    ['#modal-friend', '#modal-join', '#modal-how'].forEach(closeModal);
+    showScreen('start');
+    showNotice(reason);
+  }
+
+  function leaveOnline() {
+    stopGame();
+    showScreen('start');
+  }
+
+  // Play a Friend: make a link
+  const friendErr = $('#friend-error');
+  function openFriend() {
+    $('#friend-create').hidden = false;
+    $('#friend-wait').hidden = true;
+    $('#friend-name').value = settings.name;
+    $('#btn-create').disabled = false;
+    friendErr.textContent = '';
+    showTarget();
+    openModal('#modal-friend');
+  }
+  function showWaiting(code) {
+    $('#friend-create').hidden = true;
+    $('#friend-wait').hidden = false;
+    $('#friend-link').value = `${location.origin}/?join=${code}`;
+    friendErr.textContent = '';
+    if (!isOpen('#modal-friend')) openModal('#modal-friend');
+  }
+  const saveName = (input) => {
+    settings.name = input.value.trim().slice(0, 16);
+    store.set('name', settings.name);
+    return settings.name || 'Player';
+  };
+  $('#btn-create').addEventListener('click', async () => {
+    const btn = $('#btn-create');
+    btn.disabled = true;
+    friendErr.textContent = '';
+    try {
+      await getSocket();
+      const res = await ask('create', { name: saveName($('#friend-name')), target: settings.target });
+      if (!res.ok) throw new Error(res.error || 'Could not create the game.');
+      startOnline(res);
+      showWaiting(res.code);
+    } catch (e) {
+      friendErr.textContent = e.message;
+      btn.disabled = false;
+    }
+  });
+  $('#friend-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btn-create').click(); });
+  const shareable = typeof navigator.share === 'function' && matchMedia('(hover: none)').matches;
+  $('#btn-copy').textContent = shareable ? 'Share' : 'Copy';
+  $('#btn-copy').addEventListener('click', async () => {
+    const link = $('#friend-link').value;
+    try {
+      if (shareable) await navigator.share({ title: 'Ultra RPS', text: 'Play Ultra RPS with me!', url: link });
+      else { await navigator.clipboard.writeText(link); $('#btn-copy').textContent = 'Copied!'; }
+    } catch {
+      $('#friend-link').select();
+    }
+  });
+  function cancelFriend() {
+    if (ctl && ctl.mode === 'online') stopGame();
+    closeModal('#modal-friend');
+  }
+  $('#btn-cancel-friend').addEventListener('click', cancelFriend);
+  $('#friend-x').addEventListener('click', cancelFriend);
+
+  // Joining from a link
+  const joinErr = $('#join-error');
+  let joinCode = null;
+  async function openJoin(code) {
+    joinCode = code;
+    $('#join-title').textContent = '👥 Join game';
+    $('#join-sub').textContent = 'Checking the link…';
+    $('#join-form').hidden = true;
+    joinErr.textContent = '';
+    openModal('#modal-join');
+    try {
+      await getSocket();
+      const res = await ask('peek', { code });
+      if (!res.ok) throw new Error(res.error);
+      $('#join-title').textContent = `👥 Join ${res.host}'s game`;
+      $('#join-sub').textContent = `${res.host} invited you! First to ${res.target}.`;
+      $('#join-form').hidden = false;
+      $('#join-name').value = settings.name;
+      $('#join-name').focus();
+    } catch (e) {
+      $('#join-sub').textContent = '';
+      joinErr.textContent = e.message || 'That game link has expired or is wrong.';
+    }
+  }
+  $('#btn-join').addEventListener('click', async () => {
+    const btn = $('#btn-join');
+    btn.disabled = true;
+    joinErr.textContent = '';
+    const res = await ask('join', { code: joinCode, name: saveName($('#join-name')) });
+    btn.disabled = false;
+    if (!res.ok) { joinErr.textContent = res.error || 'Could not join.'; return; }
+    history.replaceState(null, '', location.pathname);
+    startOnline(res);
+  });
+  $('#join-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btn-join').click(); });
+  $('#btn-join-home').addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname);
+    closeModal('#modal-join');
+  });
+
+  /* ---------- Buttons ---------- */
+  $('#btn-how').addEventListener('click', openHow);
+  $('#btn-help').addEventListener('click', openHow);
+  $('#btn-play').addEventListener('click', startBot);
+  $('#btn-friend').addEventListener('click', openFriend);
+  $('#btn-home').addEventListener('click', () => {
+    if (ctl && ctl.mode === 'online' && !confirm(`Leave this game? ${view.themName} will be told you left.`)) return;
+    stopGame();
+    showScreen('start');
+  });
+  $('#btn-again').addEventListener('click', () => {
+    if (ctl && ctl.mode === 'online') {
+      ctl.rematch();
+      $('#btn-again').disabled = true;
+      $('#end-note').textContent = `Waiting for ${view.themName}…`;
+    } else {
+      startBot();
+    }
+  });
+  $('#btn-end-home').addEventListener('click', () => {
+    closeModal('#modal-end');
+    if (ctl && ctl.mode === 'online') leaveOnline();
+    else { stopGame(); showScreen('start'); }
+  });
 
   /* ---------- Keyboard ---------- */
   document.addEventListener('keydown', (e) => {
-    const how = $('#modal-how');
-    if (e.key === 'Escape' && !how.hidden) { closeModal(how); return; }
-    if (el.game.hidden || !how.hidden || !$('#modal-end').hidden) return;
+    if (e.key === 'Escape' && isOpen('#modal-how')) { closeHow(); return; }
+    if (el.game.hidden || document.querySelector('.backdrop:not([hidden])')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= ORDER.length) play(ORDER[n - 1]);
-    else if (e.key === 'n' || e.key === 'N') play('nuke');
+    if (n >= 1 && n <= ORDER.length) choose(ORDER[n - 1]);
+    else if (e.key === 'n' || e.key === 'N') choose('nuke');
   });
+
+  // Don't hand the Bot free points while you're in another tab.
+  document.addEventListener('visibilitychange', () => {
+    if (!ctl || ctl.mode !== 'bot' || el.game.hidden) return;
+    if (document.hidden) ctl.pause();
+    else if (!isOpen('#modal-how') && !isOpen('#modal-end')) ctl.resume();
+  });
+
+  /* ---------- On load: a join link, or back into a game after a reload ---------- */
+  const joinParam = new URLSearchParams(location.search).get('join');
+  if (joinParam) {
+    openJoin(joinParam.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8));
+  } else if (getSession()) {
+    const sess = getSession();
+    getSocket()
+      .then(() => ask('resume', sess))
+      .then((res) => { if (res.ok) startOnline(res); else clearSession(); })
+      .catch(clearSession);
+  }
 })();

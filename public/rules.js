@@ -1,13 +1,13 @@
 /* Ultra RPS rules: the single source of truth for who beats who. */
 (function (root) {
   const THROWS = {
-    rock:         { name: 'Rock',          emoji: '🪨', verb: 'destroys', tint: '#efe6dc', beats: ['scissors', 'knife', 'bulletTrain'] },
-    paper:        { name: 'Paper',         emoji: '📄', verb: 'covers',   tint: '#e6f3ff', beats: ['rock', 'bouncyCastle', 'bulletTrain'] },
-    scissors:     { name: 'Scissors',      emoji: '✂️', verb: 'destroys', tint: '#ffe4ec', beats: ['paper', 'bouncyCastle', 'dinosaur'] },
-    bouncyCastle: { name: 'Bouncy Castle', emoji: '🏰', verb: 'destroys', tint: '#fff2c7', beats: ['rock', 'dinosaur', 'bulletTrain'] },
-    knife:        { name: 'Knife',         emoji: '🔪', verb: 'destroys', tint: '#e8eaf3', beats: ['paper', 'scissors', 'bouncyCastle'] },
-    dinosaur:     { name: 'Dinosaur',      emoji: '🦖', verb: 'destroys', tint: '#dcf6e3', beats: ['rock', 'knife', 'paper'] },
-    bulletTrain:  { name: 'Bullet Train',  emoji: '🚄', verb: 'destroys', tint: '#ece3ff', beats: ['scissors', 'knife', 'dinosaur'] },
+    rock:         { name: 'Rock',          emoji: '🪨', verb: 'destroys', tint: '#e9d3bd', beats: ['scissors', 'knife', 'bulletTrain'] },
+    paper:        { name: 'Paper',         emoji: '📄', verb: 'covers',   tint: '#bde3ff', beats: ['rock', 'bouncyCastle', 'bulletTrain'] },
+    scissors:     { name: 'Scissors',      emoji: '✂️', verb: 'destroys', tint: '#ffbdd3', beats: ['paper', 'bouncyCastle', 'dinosaur'] },
+    bouncyCastle: { name: 'Bouncy Castle', emoji: '🏰', verb: 'destroys', tint: '#ffe27a', beats: ['rock', 'dinosaur', 'bulletTrain'] },
+    knife:        { name: 'Knife',         emoji: '🔪', verb: 'destroys', tint: '#cdd5ee', beats: ['paper', 'scissors', 'bouncyCastle'] },
+    dinosaur:     { name: 'Dinosaur',      emoji: '🦖', verb: 'destroys', tint: '#b5f0c6', beats: ['rock', 'knife', 'paper'] },
+    bulletTrain:  { name: 'Bullet Train',  emoji: '🚄', verb: 'destroys', tint: '#d5c3ff', beats: ['scissors', 'knife', 'dinosaur'] },
   };
 
   const ORDER = Object.keys(THROWS);

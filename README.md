@@ -1,11 +1,19 @@
 # Ultra RPS: By Paz&Genie
 
-Rock Paper Scissors with 7 throws and a Nuke.
+Rock Paper Scissors with 7 objects and a Nuke. Play the Bot (easy, medium or hard) or a friend online.
 
 ## Play it
 
-- **Quick look:** open `public/index.html` in a browser. No install needed.
-- **With the server:** `npm install`, then `npm start`, and open `http://localhost:3000`.
+- **With the server (everything works):** `npm install`, then `npm start`, and open `http://localhost:3000`.
+- **Quick look:** open `public/index.html` in a browser. The Bot works; playing a friend needs the server.
+
+## Playing a friend
+
+Press **Play a Friend**, type your name, and send the link it gives you. When your friend opens it
+and types their name, the game starts for both of you. The server keeps the clock and the score.
+If someone's connection drops (or they reload the page), the game pauses for up to 2 minutes while
+they come back. A waiting link stays open for 15 minutes. Keep the server at **1 replica**: games live
+in its memory, so a restart ends games in progress.
 
 ## Put it online with a password (Railway)
 
@@ -27,9 +35,13 @@ Notes:
 
 ## Rules
 
-Every throw beats 3 and loses to 3:
+Each turn the game says **Rock! Paper! Scissors! Shoot!** You pick on **Shoot!**: you have 2 seconds,
+and you can't pick early or change your pick. Not picking in time gives the other player the point
+(it counts as a win for their streak). If nobody picks, nobody scores.
 
-| Throw | Beats | Loses to |
+Every object beats 3 and loses to 3:
+
+| Object | Beats | Loses to |
 |---|---|---|
 | 🪨 Rock | Scissors, Knife, Bullet Train | Paper, Bouncy Castle, Dinosaur |
 | 📄 Paper | Rock, Bouncy Castle, Bullet Train | Scissors, Knife, Dinosaur |
@@ -39,24 +51,31 @@ Every throw beats 3 and loses to 3:
 | 🦖 Dinosaur | Rock, Knife, Paper | Scissors, Bullet Train, Bouncy Castle |
 | 🚄 Bullet Train | Scissors, Knife, Dinosaur | Rock, Paper, Bouncy Castle |
 
-**☢️ Nuke:** unlocked by winning 3 throws in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
+**☢️ Nuke:** unlocked by winning 3 turns in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
 
 - Every 3 wins in a row earns another Nuke, and they stack: win 6 in a row and you hold 2.
-- Only one Nuke can be thrown per throw. Using one resets your streak, and that win doesn't count toward the next streak.
+- Only one Nuke can be used per turn. Using one resets your streak, and that win doesn't count toward the next streak.
 - Unused Nukes are lost when the match ends; every match starts with none.
-- The CPU plays by the same rules.
+- The Bot and your friend play by the same rules.
 
-A match is first to 3, 5, 7 or 10 points. First-to-3 games have no Nuke, since 3 wins in a row already ends the match.
+A match is first to anything from 3 to 21 points. First-to-3 games have no Nuke, since 3 wins in a row already ends the match.
+
+**Bot levels:** Easy picks at random and sometimes freezes. Medium sometimes reads your habits and
+uses its Nukes at key moments. Hard reads your habits most of the time, never misses, and uses a Nuke
+to stop your streak or to close out the match.
 
 ## Files
 
 ```
 public/index.html        the page
 public/rules.js          who beats who (the single source of truth)
-public/game.js           game flow, CPU and UI
+public/match.js          scoring, streaks, Nukes and turn timing (shared with the server)
+public/game.js           the game screen, the Bot, and the online client
 public/style.css         the look (and the password page)
 public/scene.svg         the faint "Incoming Nuke!" background scene
-server/index.js          web server
+server/index.js          web server + live connection (Socket.IO)
+server/rooms.js          two-player games: links, the shared clock, rematches, reconnects
 server/auth.js           optional site password (SITE_PASSWORD)
-scripts/check-rules.js   `npm test`: confirms the rules have no contradictions
+scripts/check-rules.js   confirms the rules have no contradictions
+scripts/check-match.js   checks scoring, Nukes and too-slow points (`npm test` runs both)
 ```
