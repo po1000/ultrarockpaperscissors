@@ -6,7 +6,7 @@
     rock: {
       name: 'Rock', emoji: '🪨', color: '#ff8a00',
       beats: ['scissors', 'knife', 'dinosaur'],
-      how: { scissors: '{W} smashes {L}', knife: '{W} blunts {L}', dinosaur: '{W} (an asteroid!) wipes out {L}' },
+      how: { scissors: '{W} smashes {L}', knife: '{W} blunts {L}', dinosaur: '{L} trips over {W}' },
     },
     paper: {
       name: 'Paper', emoji: '📄', color: '#2f6bff',
@@ -16,7 +16,7 @@
     scissors: {
       name: 'Scissors', emoji: '✂️', color: '#ffd000',
       beats: ['paper', 'bouncyCastle', 'bulletTrain'],
-      how: { paper: '{W} cut {L}', bouncyCastle: '{W} pop {L}', bulletTrain: "{W} snip {L}'s power cable" },
+      how: { paper: '{W} cut {L}', bouncyCastle: '{W} pop {L}', bulletTrain: "{W} snip through {L}'s power cable" },
     },
     bouncyCastle: {
       name: 'Bouncy Castle', emoji: '🏰', color: '#8f3fff',

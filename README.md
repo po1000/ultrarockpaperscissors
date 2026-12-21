@@ -44,13 +44,20 @@ other matchup has a real-world reason:
 
 | Object | Beats (and how) | Loses to |
 |---|---|---|
-| 🪨 Rock | smashes Scissors · blunts Knife · (an asteroid!) wipes out Dinosaur | Paper, Bouncy Castle, Bullet Train |
+| 🪨 Rock | smashes Scissors · blunts Knife · Dinosaur trips over it | Paper, Bouncy Castle, Bullet Train |
 | 📄 Paper | covers Rock · clogs Bouncy Castle's air blower · covers Bullet Train's windscreen | Scissors, Knife, Dinosaur |
-| ✂️ Scissors | cut Paper · pop Bouncy Castle · snip Bullet Train's power cable | Rock, Knife, Dinosaur |
+| ✂️ Scissors | cut Paper · pop Bouncy Castle · snip through Bullet Train's power cable | Rock, Knife, Dinosaur |
 | 🏰 Bouncy Castle | Rock bounces right off it · traps Dinosaur (tiny arms, can't climb out) · cushions Bullet Train to a stop | Paper, Scissors, Knife |
 | 🔪 Knife | slices Paper · unscrews Scissors · pops Bouncy Castle | Rock, Dinosaur, Bullet Train |
 | 🦖 Dinosaur | shreds Paper · stomps Scissors · shrugs off Knife | Rock, Bouncy Castle, Bullet Train |
 | 🚄 Bullet Train | smashes Rock to gravel · runs over Knife · flattens Dinosaur | Paper, Scissors, Bouncy Castle |
+
+**Why Scissors and Knife don't match.** Both are blades, so they get the same result against Paper and
+the Bouncy Castle (both cut or pop them), and against Rock and the Dinosaur (both lose). In a balanced
+game they must differ once more, so each has one win that uses something only it can do:
+the Knife's pointed tip works as a screwdriver to unscrew the Scissors, and the Scissors' snipping
+action cuts through the train's thick power cable (cable cutters are scissors; a knife would have to
+saw, and gets run over first).
 
 **☢️ Nuke:** unlocked by winning 3 turns in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
 
