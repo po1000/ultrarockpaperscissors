@@ -5,8 +5,8 @@
   const THROWS = {
     rock: {
       name: 'Rock', emoji: '🪨', color: '#ff8a00',
-      beats: ['scissors', 'knife', 'dinosaur'],
-      how: { scissors: '{W} smashes {L}', knife: '{W} blunts {L}', dinosaur: '{L} trips over {W}' },
+      beats: ['scissors', 'knife', 'bulletTrain'],
+      how: { scissors: '{W} smashes {L}', knife: '{W} blunts {L}', bulletTrain: '{W} on the track derails {L}' },
     },
     paper: {
       name: 'Paper', emoji: '📄', color: '#2f6bff',
@@ -15,8 +15,8 @@
     },
     scissors: {
       name: 'Scissors', emoji: '✂️', color: '#ffd000',
-      beats: ['paper', 'bouncyCastle', 'bulletTrain'],
-      how: { paper: '{W} cut {L}', bouncyCastle: '{W} pop {L}', bulletTrain: "{W} snip through {L}'s power cable" },
+      beats: ['paper', 'bouncyCastle', 'knife'],
+      how: { paper: '{W} cut {L}', bouncyCastle: '{W} pop {L}', knife: "{W} grab {L}'s blade and twist it away" },
     },
     bouncyCastle: {
       name: 'Bouncy Castle', emoji: '🏰', color: '#8f3fff',
@@ -25,18 +25,18 @@
     },
     knife: {
       name: 'Knife', emoji: '🔪', color: '#ff2e63',
-      beats: ['paper', 'scissors', 'bouncyCastle'],
-      how: { paper: '{W} slices {L}', scissors: '{W} unscrews {L}', bouncyCastle: '{W} pops {L}' },
+      beats: ['paper', 'bouncyCastle', 'dinosaur'],
+      how: { paper: '{W} slices {L}', bouncyCastle: '{W} pops {L}', dinosaur: "{W} stabs {L}'s foot" },
     },
     dinosaur: {
       name: 'Dinosaur', emoji: '🦖', color: '#ff4fb8',
-      beats: ['paper', 'scissors', 'knife'],
-      how: { paper: '{W} shreds {L}', scissors: '{W} stomps {L}', knife: '{W} shrugs off {L}' },
+      beats: ['paper', 'scissors', 'rock'],
+      how: { paper: '{W} shreds {L}', scissors: '{W} stomps {L}', rock: '{W} swallows {L} whole' },
     },
     bulletTrain: {
       name: 'Bullet Train', emoji: '🚄', color: '#13c26b',
-      beats: ['rock', 'knife', 'dinosaur'],
-      how: { rock: '{W} smashes {L} to gravel', knife: '{W} runs over {L}', dinosaur: '{W} flattens {L}' },
+      beats: ['dinosaur', 'knife', 'scissors'],
+      how: { dinosaur: '{W} flattens {L}', knife: '{W} runs over {L}', scissors: '{W} runs over {L}' },
     },
   };
 

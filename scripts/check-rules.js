@@ -3,13 +3,13 @@ const { THROWS, ORDER, beatenBy, outcome } = require('../public/rules.js');
 
 // "Beaten by" lists for the agreed rule sheet (each object beats 3, loses to 3).
 const SHEET_BEATEN_BY = {
-  rock: ['paper', 'bouncyCastle', 'bulletTrain'],
+  rock: ['paper', 'bouncyCastle', 'dinosaur'],
   paper: ['scissors', 'knife', 'dinosaur'],
-  scissors: ['rock', 'knife', 'dinosaur'],
+  scissors: ['rock', 'dinosaur', 'bulletTrain'],
   bouncyCastle: ['paper', 'scissors', 'knife'],
-  knife: ['rock', 'dinosaur', 'bulletTrain'],
-  dinosaur: ['rock', 'bouncyCastle', 'bulletTrain'],
-  bulletTrain: ['paper', 'scissors', 'bouncyCastle'],
+  knife: ['rock', 'scissors', 'bulletTrain'],
+  dinosaur: ['bouncyCastle', 'knife', 'bulletTrain'],
+  bulletTrain: ['rock', 'paper', 'bouncyCastle'],
 };
 
 const problems = [];

@@ -44,20 +44,20 @@ other matchup has a real-world reason:
 
 | Object | Beats (and how) | Loses to |
 |---|---|---|
-| 🪨 Rock | smashes Scissors · blunts Knife · Dinosaur trips over it | Paper, Bouncy Castle, Bullet Train |
+| 🪨 Rock | smashes Scissors · blunts Knife · on the track, derails Bullet Train | Paper, Bouncy Castle, Dinosaur |
 | 📄 Paper | covers Rock · clogs Bouncy Castle's air blower · covers Bullet Train's windscreen | Scissors, Knife, Dinosaur |
-| ✂️ Scissors | cut Paper · pop Bouncy Castle · snip through Bullet Train's power cable | Rock, Knife, Dinosaur |
+| ✂️ Scissors | cut Paper · pop Bouncy Castle · grab Knife's blade and twist it away | Rock, Dinosaur, Bullet Train |
 | 🏰 Bouncy Castle | Rock bounces right off it · traps Dinosaur (tiny arms, can't climb out) · cushions Bullet Train to a stop | Paper, Scissors, Knife |
-| 🔪 Knife | slices Paper · unscrews Scissors · pops Bouncy Castle | Rock, Dinosaur, Bullet Train |
-| 🦖 Dinosaur | shreds Paper · stomps Scissors · shrugs off Knife | Rock, Bouncy Castle, Bullet Train |
-| 🚄 Bullet Train | smashes Rock to gravel · runs over Knife · flattens Dinosaur | Paper, Scissors, Bouncy Castle |
+| 🔪 Knife | slices Paper · pops Bouncy Castle · stabs Dinosaur's foot | Rock, Scissors, Bullet Train |
+| 🦖 Dinosaur | shreds Paper · stomps Scissors · swallows Rock whole (real dinosaurs swallowed stones) | Bouncy Castle, Knife, Bullet Train |
+| 🚄 Bullet Train | flattens Dinosaur · runs over Knife · runs over Scissors | Rock, Paper, Bouncy Castle |
 
-**Why Scissors and Knife don't match.** Both are blades, so they get the same result against Paper and
-the Bouncy Castle (both cut or pop them), and against Rock and the Dinosaur (both lose). In a balanced
-game they must differ once more, so each has one win that uses something only it can do:
-the Knife's pointed tip works as a screwdriver to unscrew the Scissors, and the Scissors' snipping
-action cuts through the train's thick power cable (cable cutters are scissors; a knife would have to
-saw, and gets run over first).
+**Why Scissors and Knife don't match.** Both are blades, so they get the same result against Paper
+and the Bouncy Castle (both cut or pop them), Rock (both get blunted) and the Bullet Train (both get
+run over). In a balanced game they must differ against one more object, so it comes down to what
+each blade has that the other doesn't: the Knife has a sharp point, so it can stab the Dinosaur's
+foot (Scissors can't stab, so the Dinosaur stomps them), and Scissors have two blades, so they can
+grab the Knife's blade and twist it away (a single blade can't grab anything).
 
 **☢️ Nuke:** unlocked by winning 3 turns in a row (a tie or loss resets the streak). It beats everything and always scores. Nuke vs Nuke is a tie.
 
